@@ -2,7 +2,7 @@
 
 #include <actor/ActorState.h>
 #include <graphics/AnimModel.h>
-#include <collision/ActorBoxBgCollision.h>
+#include <collision/RectangleObjBg.h>
 
 class Freezer : public ActorState
 {
@@ -26,7 +26,7 @@ protected:
     AnimModel*              mIceChunkModel;
     ShaderParamAnimation*   mIceChunkShaderAnim;
     u8                      _17d4[4];
-    ActorBoxBgCollision     mBoxCollision;
+    RectangleObjBg     mBoxCollision;
     sead::Vector3f          _1a68;
     u32                     _1a74;
     u32                     mIsMelting;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <effect/EffectObj.h>
+#include <effect/LevelEffect.h>
 #include <utility/Angle.h>
 
 #include <container/seadSafeArray.h>
@@ -29,10 +29,10 @@ public:
         // Address: 0x0202766C
         void update(const sead::Vector3f& position);
 
-    private:
+    protected:
         s32         mIndex;
         u32         _4;
-        EffectObj   mEffectObj;
+        LevelEffect   mEffectObj;
         s32         mPlayerNo;
         bool        mIsForPlayer;
         u8          _75;
@@ -59,7 +59,7 @@ public:
     void update();
 
     // Address: 0x02027790
-    void updateEffect(const sead::Matrixf& mtx);
+    void updateEffect(const sead::Matrix34f& mtx);
 
     // Address: 0x02027868
     bool isMode(Mode mode);
@@ -67,7 +67,7 @@ public:
     // Address: 0x0202787C
     void finalizePropelFly(Angle angle);
 
-private:
+protected:
     Actor*                              mOwner;
     Mode                                mMode;
     Angle                               mRollSpeed;

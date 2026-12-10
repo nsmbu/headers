@@ -8,10 +8,7 @@ class EventPlayerChange : public EventBase
 public:
     // Address: 0x024A6194
     EventPlayerChange(s32 player_no);
-
-    virtual ~EventPlayerChange()
-    {
-    }
+    ~EventPlayerChange() override { }
 
     // getRuntimeTypeInfoStatic()::typeInfo initialization guard variable   Address: 0x101EA820
     // getRuntimeTypeInfoStatic()::typeInfo                                 Address: 0x101EA824
@@ -21,11 +18,11 @@ public:
     // Address: 0x024A6200
     void enter() override;
     // Address: 0x024A6260
-    Result execute() override;
+    Result calc() override;
     // Address: 0x024A6300
     bool isJoin(const ActorBase* actor) const override;
 
-private:
+protected:
     s32     mPlayerNo;
 };
-static_assert(sizeof(EventPlayerChange) == 0x1C);
+static_assert(sizeof(EventPlayerChange) == 0x1C, "EventPlayerChange size mismatch");

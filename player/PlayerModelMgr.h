@@ -1,6 +1,6 @@
 #pragma once
 
-#include <graphics/Mii_SlotID.h>
+#include <game/PlayerInfo.h>
 #include <player/PlayerModel.h>
 #include <player/PlayerModelBaseMgr.h>
 
@@ -15,7 +15,7 @@ public:
     // Address: 0x02923190
     PlayerModelMgr(PlayerModelBase::Type type, PlayerMode mode, PlayerModelBase::SceneType scene_type, bool override_lightmap = true);
     // Address: 0x02923394
-    PlayerModelMgr(PlayerMode mode, PlayerCharacter mii_color, Mii::SlotID slot_id, sead::Heap* ffl_tmp_heap, bool override_lightmap = true);
+    PlayerModelMgr(PlayerMode mode, PlayerCharacter mii_color, PlayerInfo::MiiSelectID select_id, sead::Heap* ffl_tmp_heap, bool override_lightmap = true);
 
     PlayerMode getPlayerMode() const
     {
@@ -27,7 +27,7 @@ public:
         mModel->setPlayerMode(mode);
     }
 
-    bool getHeadPropelJointMtx(sead::Matrixf* mtx)
+    bool getHeadPropelJointMtx(sead::Matrix34f* mtx)
     {
         return mModel->getHeadPropelJointMtx(mtx);
     }
@@ -112,10 +112,10 @@ public:
         return mModel->getHeadModel(type);
     }
 
-private:
+protected:
     inline void construct_(PlayerModelBase::Type type, PlayerMode mode, PlayerModelBase::SceneType scene_type, s32 player_no, bool override_lightmap);
 
-private:
+protected:
     PlayerModel*    mModel;
 };
 static_assert(sizeof(PlayerModelMgr) == 0x10);

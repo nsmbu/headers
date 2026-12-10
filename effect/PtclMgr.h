@@ -4,9 +4,19 @@
 
 #include <container/seadPtrArray.h>
 #include <container/seadTList.h>
-#include <effect/EffectID.h>
+#include <effect/EffectLabel.h>
 #include <heap/seadDisposer.h>
 #include <math/seadMatrix.h>
+
+/*
+inlined
+PtclMgr::execZsortEmitterArray_()
+
+inlined? or reworked
+PtclMgr::drawEmitter_(agl::DrawContext*, PtclDrawGroupID, sead::FixedPtrArray<nn::vfx::Emitter, 256>*)
+
+PtclDrawGroupID getCalcGroupID_(s32, PtclResID) const
+*/
 
 namespace sead { namespace ptcl {
 
@@ -32,12 +42,22 @@ class RenderInfo;
 
 } } // namespace agl::lyr
 
-class   EffectObj;
-class   EffectObjBase;
-class   PtclEmitterColorMgr;
+class   LevelEffect;
+class   LevelEffectBase;
+class   PtclColorMgr;
 class   PtclParallelExecuter;
 struct  PtclParam;
 class   PtclParamMgr;
+
+enum PtclResID
+{
+    
+};
+
+enum PtclDrawGroupID
+{
+    
+};
 
 class PtclMgr
 {
@@ -65,7 +85,7 @@ public:
             PtclMgr::instance()->mPlayerNo = mPrevPlayerNo;
         }
 
-    private:
+    protected:
         s32 mPrevPlayerNo;
     };
     static_assert(sizeof(PlayerNoSetter) == 4);
@@ -77,72 +97,69 @@ public:
     ~PtclMgr();
 
     // Address: 0x022AC7B8
-    void cleanUp();
-
-    sead::ptcl::PtclSystem* getPtclSystem()
-    {
-        return mPtclSystem;
-    }
-
-    // Address: 0x022AC984
-    void updateAmbientLight(bool update_emitter = true);
-
-    // Address: 0x022ACA14
-    static s32 compare(const nw::eft::EmitterInstance* a, const nw::eft::EmitterInstance* b);
-
-    // Address: 0x022ACA44
-    void draw(const agl::lyr::RenderInfo& render_info, s32 type, const sead::PtrArray<nw::eft::EmitterInstance>* emitters = nullptr);
+    void killAllEmitter();
 
     // Address: 0x022ACE58
     s32 getEmitterSetGroupID(s32 set_id, u32 res_id = 0) const;
 
     // Address: 0x022ACF0C
-    void enterScene(sead::Heap* heap);
+    void prepare(sead::Heap* heap);
 
     // Address: 0x022AD370
-    void enableDisplayList();
+    void enter();
+
+    // Address: 0x022AD37C
+    void areaEnter();
+    // Address: 0x022AD434
+    void areaExit();
+
+    // Address: 0x022ACE84
+    void validateCallback();
+    // Address: 0x022AD468
+    void invalidateCallback();
+
+    // Address: 0x022AD4E0
+    void calc(/* bool */);
+
+    // Address: 0x022AD8BC
+    void drawGroups(const agl::lyr::RenderInfo& render_info, PtclDrawGroupID group_min, PtclDrawGroupID group_max);
+
+    // Address: 0x022AD948
+    bool createEmitterSetID(nw::eft::Handle* handle, const sead::Matrix34f& mtx_rt, EffectLabel id);
+    // Address: Deleted
+    bool createEmitterSetID(nw::eft::Handle* handle, const sead::Vector3f& pos, EffectLabel id);
+
+    // Address: 0x022AD930
+    const PtclParam* getPtclParam(EffectLabel id) const;
+
+    // Address: 0x022ADA08
+    void setFrameBufferTexture(agl::TextureSampler* texture, f32 x_offset = 0.0f, f32 y_offset = 0.0f, f32 x_scale = 1.0f, f32 y_scale = 1.0f);
 
     void enableDraw()
     {
         mIsDrawDisable = false;
     }
 
-    // Address: 0x022AD37C
-    void pushBackDrawMethod();
-
-    // Address: 0x022AD434
-    void exitScene();
-
-    // Address: 0x022ACE84
-    void setUserDataCallbacks();
-    // Address: 0x022AD468
-    void resetUserDataCallbacks();
-
-    // Address: 0x022AD4E0
-    void execute();
-
-    // Address: 0x022AD8BC
-    void drawRange(const agl::lyr::RenderInfo& render_info, s32 typeMin, s32 typeMax);
-
-    // Address: 0x022AD948
-    bool createEmitterSet(nw::eft::Handle* handle, const sead::Matrix34f& mtxRT, EffectID id);
-
-    // Address: 0x022AD930
-    const PtclParam* getParam(EffectID id) const;
-
-    // Address: 0x022ADA08
-    void setFrameBufferTexture(const agl::TextureSampler& sampler, f32 x_offset = 0.0f, f32 y_offset = 0.0f, f32 x_scale = 1.0f, f32 y_scale = 1.0f);
+    sead::ptcl::PtclSystem* getPtclSystem() const
+    {
+        return mPtclSystem;
+    }
 
 protected:
     // Address: 0x022AC8F8
     void setEmitterColor_(nw::eft::EmitterSet* emitter_set);
+    // Address: 0x022AC984
+    void setAllEmitterColor_(bool update_emitter = true);
+
+    // Address: 0x022ACA44
+    void drawOneGroupCore_(const agl::lyr::RenderInfo& render_info, s32 type, const sead::FixedPtrArray<nw::eft::EmitterInstance, 256>* emitters = nullptr);
 
 protected:
     sead::ptcl::PtclSystem*                             mPtclSystem;
     PtclParallelExecuter*                               mParallelExecuter;
-    PtclEmitterColorMgr*                                mEmitterColorMgr;
+    PtclColorMgr*                                       mColorMgr;
     PtclParamMgr*                                       mParamMgr;
-    sead::TList<EffectObjBase*>                         mEffects;
+    sead::TList<LevelEffectBase*>                       mEffects;
     sead::FixedPtrArray<nw::eft::EmitterInstance, 256>  mEmitter1;
     sead::FixedPtrArray<nw::eft::EmitterInstance, 256>  mEmitter2;
     s32                                                 mPlayerNo;
@@ -150,6 +167,6 @@ protected:
     bool                                                mIsDrawDisable;
     bool                                                mIsUseParallel;
 
-    friend class EffectObj;
+    friend class LevelEffect;
 };
-static_assert(sizeof(PtclMgr) == 0x84C);
+static_assert(sizeof(PtclMgr) == 0x84C, "PtclMgr size mismatch");

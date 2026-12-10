@@ -68,7 +68,7 @@ public:
         return mNextCreateIndex;
     }
 
-private:
+protected:
     sead::Buffer<ActorBase*>    mActorPtrArray;
     u32                         mEmptyHeadIndex;
     iterator                    mLiveActorEnd;

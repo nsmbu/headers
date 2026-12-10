@@ -1,7 +1,58 @@
 #pragma once
 
-#include <player/PlayerObject.h>
 #include <actor/ActorState.h>
+#include <state/MStateVirtualID.h>
+
+class PlayerBase;
+class PlayerObject;
+
+/*
+//
+//      * @brief value
+//      * @par Address: 0x
+//      */
+// TODO:
+//     static const u32 cCarryObjGravity;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cCarryObjMaxSpeedY;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cHeadHitBoundSpeedX;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cBlockThrowSpeedX;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cBlockThrowSpeedY;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cBlockSpinThrowSpeedX;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cBlockSpinThrowSpeedY;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cBlockThrowMaxSpeed;
+//     /**
+//      * @brief value
+//      * @par Address: 0x
+//      */
+//     static const u32 cThrowActorSpeedRate;
 
 // vtbl Address: 0x10106424
 class CarryObjBase : public ActorState
@@ -17,7 +68,13 @@ public:
         sead::Vector2f range;
         bool           enable;
     };
-    static_assert(sizeof(FukidashiInfo) == 0x10, "FukidashiInfo size mismatch");
+    static_assert(sizeof(FukidashiInfo) == 0x10, "CarryObjBase::FukidashiInfo size mismatch");
+
+    // TODO: DoDis
+    enum FumiResult
+    {
+        
+    };
 
 public:
     // Address: 0x02721B68
@@ -31,68 +88,79 @@ protected:
     // Address: 0x02721E7C
     void postExecute(MainState state) override;
     // Address: 0x02721F04
-    Result doDelete() override;
+    Result destroy() override;
     // Address: 0x027224AC
-    void blockHitInit_() override;
+    void blockHitInit() override;
 
 public:
     // Address: 0x02721E38
-    void carryFukidashiCancel(const FukidashiInfo& fukidashi_info, s32 player_no);
+    void cancelDisplayFukidashi_(FukidashiInfo* fukidashi_info, s32 player_no);
     // Address: 0x02721DF4
-    void carryFukidashiCheck(const FukidashiInfo& fukidashi_info);
+    void displayFukidashi_(FukidashiInfo* fukidashi_info);
 
     // Address: 0x02721C94
-    PlayerBase* getCarryPlayer();
+    PlayerBase* getCarriedActor_() const;
     // Address: 0x027221E8
-    PlayerObject* getCarryPlayerObject();
+    PlayerObject* getCarriedPlayer_() const;
     // Address: 0x02721F30
-    void processBc();
+    void bgCheck_();
     // Address: 0x02722484
-    void reverseDirection();
+    void turnBound();
 
     // Address: 0x027228BC
-    ActorBgCollisionCheck* getBgCheck() override;
+    BgCollision* getBcConstPtr() const override;
 
     // Address: 0x0272243C
     void setCarryFall(Actor*, s32) override;
     // Address: 0x02722AD0
-    bool isSpinLiftUpEnable() override;
+    bool isSpinLiftUpEnable() const override;
     // Address: 0x0272218C
     void setSpinLiftUpActor(Actor* player) override;
 
+    // Address: 0x02722294
+    void setDefaultThrowSpeed_(Actor*);
+    // Address: 0x02722230
+    void calcCarryPos_();
+    // Address: 0x0245987C
+    u8 updateCollTimer_();
+
     // Address: 0x02722ADC
-    bool isQuakeEnable_() override;
+    bool isReactQuake() const override;
     // Address: 0x027224DC
-    void setQuake_(QuakeType type) override;
-    
-    // StateID_Idle             Address: 0x10220B9C
-    // initializeState_Idle     Address: 0x02721F38
-    // executeState_Idle        Address: 0x02721F70
-    // finalizeState_Idle       Address: 0x02721FE4
-    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Idle)
-    // StateID_Carry            Address: 0x10220BC0
-    // initializeState_Carry    Address: 0x02721FFC
-    // executeState_Carry       Address: 0x02722AC8
-    // finalizeState_Carry      Address: 0x02722020
+    void reactQuake(QuakeType type) override;
+
+    // Address: Deleted
+    virtual void fumiCallback_(Actor*, FumiResult fumi_result);
+
+    // StateID_Wait              Address: 0x10220B9C
+    // initializeState_Wait      Address: 0x02721F38
+    // executeState_Wait         Address: 0x02721F70
+    // finalizeState_Wait        Address: 0x02721FE4
+    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Wait)
+    // StateID_Carry             Address: 0x10220BC0
+    // initializeState_Carry     Address: 0x02721FFC
+    // executeState_Carry        Address: 0x02722AC8
+    // finalizeState_Carry       Address: 0x02722020
     DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Carry)
-    // StateID_Thrown           Address: 0x10220BE4
-    // initializeState_Thrown   Address: 0x027220CC
-    // executeState_Thrown      Address: 0x02722ACC
-    // finalizeState_Thrown     Address: 0x027220E4
-    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Thrown)
-    // StateID_Unknown          Address: 0x10220C08
-    // initializeState_Unknown  Address: 0x02722124
-    // executeState_Unknown     Address: 0x02722150
-    // finalizeState_Unknown    Address: 0x02722154
-    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Unknown)
+    // StateID_Throw             Address: 0x10220BE4
+    // initializeState_Throw     Address: 0x027220CC
+    // executeState_Throw        Address: 0x02722ACC
+    // finalizeState_Throw       Address: 0x027220E4
+    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, Throw)
+    // StateID_CarryFall         Address: 0x10220C08
+    // initializeState_CarryFall Address: 0x02722124
+    // executeState_CarryFall    Address: 0x02722150
+    // finalizeState_CarryFall   Address: 0x02722154
+    DECLARE_STATE_VIRTUAL_ID_BASE(CarryObjBase, CarryFall)
 
     // Address: 0x02722338
-    virtual void playerThrown(PlayerBase*);
+    virtual void setThrow(Actor*);
+
     /**
      * @brief When thrown with a spin jump, the actor continuously rotates along the Y-axis.
      * @par Address: 0x02722394
      */
-    virtual void changeThrownRot();
+    virtual void chaseThrowAngle();
     
 public:
     bool checkCarried() const
@@ -110,6 +178,13 @@ public:
         mFukidashiInfo = fukidashi_info;
     }
     
+public:
+    /**
+     * @brief [1, -1]
+     * @par Address: 0x10106420
+     */
+    static const u8 cDirSpeed[2];
+
 protected:
     FukidashiInfo mFukidashiInfo;
     u32           _17d8[(0x17E0 - 0x17D8) / sizeof(u32)];

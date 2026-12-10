@@ -1,6 +1,6 @@
 #pragma once
 
-#include <effect/EffectObj.h>
+#include <effect/LevelEffect.h>
 #include <graphics/AnimModel.h>
 #include <actor/ActorState.h>
 
@@ -80,8 +80,8 @@ public:
 protected:
     u32            _17c8;
     sead::Vector3f mEffectPos;
-    EffectObj      mEffect1;
-    EffectObj      mEffect2;
+    LevelEffect      mEffect1;
+    LevelEffect      mEffect2;
     AnimModel*     mModel;
     u32            _18ac;
     u16            mCounter1;

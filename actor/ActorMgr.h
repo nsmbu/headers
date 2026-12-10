@@ -40,7 +40,7 @@ public:
     // Address: 0x02009000
     ~ActorMgr();
 
-private:
+protected:
     // Address: 0x020090CC
     ActorBase* constructActor_(const ActorCreateParameter& param, bool create_immediately);
     // Address: 0x02009218
@@ -131,7 +131,7 @@ public:
         return mActorPtrCache.forEach(callback, param);
     }
 
-private:
+protected:
     // Address: 0x02009BDC
     void calcCreate();
     // procCreate_() is inlined into the above in NSMBU
@@ -146,7 +146,7 @@ public:
     // Address: 0x02009ECC
     void draw(/* const agl::lyr::RenderInfo* renderInfo */);
 
-private:
+protected:
     sead::UnitHeap*                                 mPlayerUnitHeap;
     sead::UnitHeap*                                 mActorUnitHeap;
     sead::FixedRingBuffer<ActorCreateParameter, 520> mDeferredActorCreate;

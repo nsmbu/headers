@@ -149,9 +149,9 @@ protected:
     // Address: 0x02006040
     void createStarCoinActor_(u8*, f32 pos_x, f32 pos_y, s32);
     // Address: 0x02007204
-    DirType getScrollDirX_();
+    Dir getScrollDirX_();
     // Address: 0x0200724c
-    DirType getScrollDirY_();
+    Dir getScrollDirY_();
     // Address: 0x02007350
     void scrollEditCoinCreateCheck_(u32 actor_count);
 

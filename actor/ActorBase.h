@@ -304,12 +304,6 @@ public:
     virtual void postDestroy(MainState state);
 
 protected:
-    void setActive_(bool active)
-    {
-        mIsActive = active;
-    }
-
-protected:
     sead::Heap*         mActorHeap;             ///< Personal heap for this actor of type @c sead::FrameHeap. Capacity of @c 0x20200, but profiles in the player whitelist get @c 0x1A0200.
     UniqueID            mUniqueID;              ///< The unique identifier handle for this actor.
     Profile*            mActorProfile;          ///< The specific profile which this actor was instantiated from.

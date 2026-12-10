@@ -2,14 +2,14 @@
 
 #include <basis/seadTypes.h>
 
-class StateID
+class stateID
 {
 public:
     // Address: 0x1022D390
-    static const StateID cNull;
+    static const stateID cNull;
     static const s32 cNullNumber = -1;
 
-private:
+protected:
     class NumberMemo
     {
     public:
@@ -24,13 +24,13 @@ private:
             return mNumber;
         }
 
-    private:
+    protected:
         s32 mNumber;
     };
     static_assert(sizeof(NumberMemo) == 4);
 
 public:
-    StateID()
+    stateID()
     {
         // s_number_memo initialization guard variable  Address: 0x101E9E9C
         // s_number_memo                                Address: 0x101E9F04
@@ -38,12 +38,12 @@ public:
         mNumber = s_number_memo.get();
     }
 
-    explicit StateID(s32 number)
+    explicit stateID(s32 number)
         : mNumber(number)
     {
     }
 
-    virtual ~StateID()
+    virtual ~stateID()
     {
     }
 
@@ -57,17 +57,17 @@ public:
         return mNumber == cNullNumber;
     }
 
-    bool isEqual(const StateID& rhs) const
+    bool isEqual(const stateID& rhs) const
     {
         return number() == rhs.number();
     }
 
-    bool operator==(const StateID& rhs) const
+    bool operator==(const stateID& rhs) const
     {
         return isEqual(rhs);
     }
 
-    bool operator!=(const StateID& rhs) const
+    bool operator!=(const stateID& rhs) const
     {
         return !isEqual(rhs);
     }
@@ -75,4 +75,5 @@ public:
 protected:
     s32 mNumber;
 };
-static_assert(sizeof(StateID) == 8);
+static_assert(sizeof(stateID) == 0x8, "stateID size mismatch");
+typedef stateID StateID;

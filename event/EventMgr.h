@@ -42,10 +42,10 @@ public:
     bool isJoin(const ActorBase* actor) const;
 
     // Address: 0x024A5EA4
-    bool pushEvent(EventBase* event);
+    bool request(EventBase* event);
 
     // Address: 0x024A5F24
-    void execute();
+    void calc();
 
     void clearEvent()
     {
@@ -53,10 +53,13 @@ public:
     }
 
     // Address: 0x024A5FDC
-    void eraseEvent(EventBase* event);
+    void onDestruct(EventBase* event);
+
+    // Address: 0x024A5BAC
+    bool isActiveGoalMove() const;
 
 protected:
     sead::OffsetList<EventBase> mRequestList;   // This actually functions like a queue
     EventBase*                  mCurrentEvent;
 };
-static_assert(sizeof(EventMgr) == 0x24);
+static_assert(sizeof(EventMgr) == 0x24, "EventMgr size mismatch");

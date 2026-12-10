@@ -2,7 +2,8 @@
 
 #include <basis/seadTypes.h>
 
-class StateID;
+class stateID;
+typedef stateID StateID;
 
 class StateIDHolder
 {

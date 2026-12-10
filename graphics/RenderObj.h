@@ -15,11 +15,11 @@ public:
     {
     }
 
-    virtual void calc() = 0;
+    virtual void updateGPUBufferGlobal() = 0;
 };
-static_assert(sizeof(RenderObjBase) == 4);
+static_assert(sizeof(RenderObjBase) == 0x4, "RenderObjBase size mismatch");
 
-class RenderObjRenderMgr;
+class RenderObjScene;
 
 class RenderObj : public RenderObjBase
 {
@@ -33,19 +33,19 @@ public:
     {
     }
 
-    virtual void calcGPU(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) = 0;
-    virtual void updateView(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) = 0;
-    virtual void drawOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) = 0;
-    virtual void drawXlu(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) = 0;
-    virtual void drawShadowOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) { }
-    virtual void drawReflectionOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) { }
-    virtual void drawReflectionXlu(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, RenderObjRenderMgr* render_mgr) { }
-    virtual bool hasShadow() const { return false; }
+    virtual void updateGPUBuffer(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) = 0;
+    virtual void calcView(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) = 0;
+    virtual void drawOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) = 0;
+    virtual void drawXlu(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) = 0;
+    virtual void drawShadowOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) { }
+    virtual void drawReflectionOpa(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) { }
+    virtual void drawReflectionXlu(s32 view_index, const sead::Matrix34f& view_mtx, const sead::Matrix44f& proj_mtx, const RenderObjScene* render_mgr) { }
+    virtual bool hasShadowCaster() const { return false; }
 
     sead::Vector3f& getOrderPos() { return mOrderPos; }
     const sead::Vector3f& getOrderPos() const { return mOrderPos; }
 
 protected:
-    sead::Vector3f  mOrderPos; // I think. Precisely used for z ordering.
+    sead::Vector3f mOrderPos;
 };
-static_assert(sizeof(RenderObj) == 0x10);
+static_assert(sizeof(RenderObj) == 0x10, "RenderObj size mismatch");

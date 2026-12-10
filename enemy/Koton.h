@@ -2,46 +2,85 @@
 
 #include <actor/EatCallback.h>
 #include <actor/Profile.h>
-#include <collision/ActorCollisionDrcTouchCallback.h>
-#include <effect/EffectObj.h>
+#include <collision/DrcTouchCallBack.h>
+#include <effect/LevelEffect.h>
 #include <enemy/Enemy.h>
-#include <enemy/EnemyBoyoMgr.h>
-#include <enemy/EnemyChibiYoshiEatData.h>
+#include <enemy/EnemyBoyonMgr.h>
+#include <enemy/EnemyChibiEatCallback.h>
 
-// vtbl Address: 0x10090654
-class KotonDrcTouchCB : public ActorCollisionDrcTouchCallback
-{
-public:
-    // Address: 0x023D5334
-    bool ccSetTouchNormal(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
-    // Address: 0x023D53C0
-    void ccOnTouch(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
-};
-static_assert(sizeof(KotonDrcTouchCB) == sizeof(ActorCollisionDrcTouchCallback));
+/*
+GetKotonProfileID()
+KotonProfile::KotonProfile()
+KotonProfile::KotonProfile()
+ActorBase* TActorFactory<Koton>(ActorCreateParameter const&)
+GetGroupKotonProfileID()
+GroupKotonProfile::GroupKotonProfile()
+GroupKotonProfile::GroupKotonProfile()
+KotonProfile::genMessage(sead::hostio::Context*)
+GroupKotonProfile::genMessage(sead::hostio::Context*)
+Koton::initializeState_Wait()
+Koton::executeState_Wait()
+Koton::finalizeState_Wait()
+Koton::initializeState_Attack()
+Koton::executeState_Attack()
+Koton::finalizeState_Attack()
+Koton::initializeState_FreeFall()
+Koton::executeState_FreeFall()
+Koton::finalizeState_FreeFall()
+Koton::initializeState_Stop()
+Koton::executeState_Stop()
+Koton::finalizeState_Stop()
+Koton::createMdl()
+Koton::calcMdl_()
+Koton::calcMdl()
+Koton::calcMdlBase()
+Koton::Rolling()
+Koton::fillRoll()
+Koton::calcFirstVy(int, float)
+Koton::updateBlurEffect()
+Koton::updateVy()
+Koton::updateVx()
+Koton::getJumpOffset()
+Koton::actorDrcTouch_()
+*/
 
-class AnimModel;
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
 
 // vtbl Address: 0x100906AC
 class Koton : public Enemy
 {
+    // No RTTI override
+
+public:
+    // vtbl Address: 0x10090654
+    class KotonDrcTouchCallBack : public DrcTouchCallBack
+    {
+    public:
+        // Address: 0x023D5334
+        bool startTouchCollision(Collision* cc, const sead::Vector2f& pos) override;
+        // Address: 0x023D53C0
+        void startTouchCollisionSe(Collision* cc, const sead::Vector2f& pos) override;
+    };
+    static_assert(sizeof(KotonDrcTouchCallBack) == sizeof(DrcTouchCallBack), "Koton::KotonDrcTouchCallBack size mismatch");
+
 public:
     // Address: 0x100904E0
     static const ActorData cActorCreateInfo;
 
 public:
-    Koton(const ActorCreateParameter& param)
+    inline Koton(const ActorCreateParameter& param)
         : Enemy(param)
-        , mEatData(mActorUniqueID)
-        , mChibiYoshiEatData(mActorUniqueID)
+        , mEatCallback(mUniqueID)
+        , mChibiYoshiEatData(mUniqueID)
         , _1908(0)
-        , mBoyoMgr(this)
+        , mBoyonMgr(this)
     {
         _188d = 0;
     }
 
-    virtual ~Koton()
-    {
-    }
+    // Address: 0x023D5DD8
+    ~Koton() override { }
 
 protected:
     // Address: 0x023D3B10
@@ -51,19 +90,19 @@ protected:
     // Address: 0x023D3FF0
     bool draw() override;
     // Address: 0x023D5E70
-    Result doDelete() override;
+    Result destroy() override;
 
 public:
     // Address: 0x023D41F4
-    void vsYoshiHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsYoshiHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023D411C
-    bool hitCallback_PenguinSlide(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackPenguinSlide(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023D408C
-    bool hitCallback_Shell(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackShell(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023D4024
-    bool hitCallback_Fire(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackFire(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023D5E78
-    bool hitCallback_Ice(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackIce(Collision* cc_self, Collision* cc_other) override;
 
     // StateID_DieFall          Address: 0x102045CC
     // initializeState_DieFall  Address: 0x023D4F0C
@@ -73,11 +112,11 @@ public:
 
 protected:
     // Address: 0x023D37A8
-    virtual void setVisibleArea_();
+    virtual void initializeKindGroup();
     // Address: Deleted (nullsub)
-    virtual void vf4EC();
+    virtual void deleteReady();
     // Address: 0x023D5114
-    virtual void setCc_();
+    virtual void initialize();
 
 protected:
     AnimModel*              mAnimModel;
@@ -87,8 +126,8 @@ protected:
     u8                      _188d;
     f32                     _1890;
     f32                     _1894;
-    EatCallback                 mEatData;
-    EnemyChibiYoshiEatData  mChibiYoshiEatData;
+    EatCallback             mEatCallback;
+    ChibiEatCallback        mChibiYoshiEatData;
     u32                     _18e0;
     sead::Vector3f          _18e4;
     f32                     _18f0;
@@ -100,11 +139,11 @@ protected:
     u32                     _1910;
     u32                     _1914;
     f32                     _1918;
-    Effect                  mEffect1;
-    EffectObj               mEffect2;
+    EffectBase              mEffect1;
+    LevelEffect             mEffect2;
     u32                     _19c4;
-    ActorCollisionCheck     mCollisionCheck2;
-    KotonDrcTouchCB         mDrcTouchCallback;
-    EnemyBoyoMgr            mBoyoMgr;
+    Collision               mCollision2;
+    KotonDrcTouchCallBack   mDrcTouchCallback;
+    EnemyBoyonMgr           mBoyonMgr;
 };
-static_assert(sizeof(Koton) == 0x1B18);
+static_assert(sizeof(Koton) == 0x1B18, "Koton size mismatch");

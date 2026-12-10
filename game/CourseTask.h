@@ -1,11 +1,87 @@
 #pragma once
 
-#include <game/FieldGame.h>
+#include <game/GameInfo.h>
 
 #include <framework/seadCalculateTask.h>
 #include <framework/seadTaskMgr.h>
 
-class GamesceneBase;
+class GameSceneBase;
+
+/*
+CourseTask::setInstance_(sead::TaskBase*) //! TODO: needs srcsymrip update
+CourseTask::onHalt_(char const*)
+CourseTask::prepareDestory()
+CourseTask::prepare()
+CourseTask::prepareImpl_()
+CourseTask::changePlayerTottenCourseIn_()
+CourseTask::setStarCoinInfo(int, int)
+CourseTask::createLayoutInstance()
+CourseTask::calcCoinEditAreaNum_()
+CourseTask::enter()
+CourseTask::drawDebug(agl::lyr::RenderInfo const&) const
+CourseTask::draw2D(agl::lyr::RenderInfo const&) const
+CourseTask::initMonitorFukidashi()
+CourseTask::nextSceneSetup()
+CourseTask::isGoToEnding()
+CourseTask::cntStarCoinShortPlay()
+CourseTask::addTimeCountShortPlay()
+sead::TaskBase* sead::TTaskFactory<ChallengeSelectScene>(sead::TaskConstructArg const&)
+CourseTask::otehonSetup()
+CourseTask::calc()
+CourseTask::returnPlayerTottenCourseIn_()
+CourseTask::isPause() const
+CourseTask::exit()
+CourseTask::incCoin(int, int)
+CourseTask::incRest(int)
+CourseTask::getRest(int) const
+CourseTask::incRestShortPlay(int)
+CourseTask::decRestShortPlay(int)
+CourseTask::getRestShortPlay() const
+CourseTask::addScore(int, int)
+CourseTask::setTimeUpDisplay()
+CourseTask::setCourseClear()
+CourseTask::setShadowStartMessage()
+CourseTask::endShadowStartMessage()
+CourseTask::setShadowFailMessage()
+CourseTask::endShadowFailMessage()
+CourseTask::setShadowClearMessage()
+CourseTask::endShadowClearMessage()
+CourseTask::startShortPlayResult()
+CourseTask::startShortPlayMVP()
+CourseTask::startShortPlayTime(int)
+CourseTask::isEndShortPlayTime()
+CourseTask::isEndShortPlayMVP()
+CourseTask::isAppearAllScore()
+CourseTask::saveReplay_()
+sead::FormatFixedSafeString<266>::FormatFixedSafeString(char const*, ...)
+CourseTask::startSetUpBtn(int)
+CourseTask::isEndSetUpBtn()
+CourseTask::startTimeToScore()
+CourseTask::isEndTimeToScore()
+CourseTask::startRecordList(int)
+CourseTask::isEndRecordList()
+CourseTask::drawRecordList(agl::lyr::RenderInfo const&)
+CourseTask::startNXStaffCredit(int)
+CourseTask::isEndNXStaffCredit()
+CourseTask::drawNXStaffCredit(agl::lyr::RenderInfo const&)
+CourseTask::startBalloonGuide(int, BalloonGuide::MsgIdx)
+CourseTask::setPosBalloonGuide(sead::Vector3<float> const&)
+CourseTask::isEndBalloonGuide() const
+CourseTask::onEndReqBalloonGuide()
+CourseTask::isDispBalloonGuide() const
+CourseTask::setBalloonGuideControllNo(int)
+CourseTask::startStaffCreditBalloonGuide(int, BalloonGuide::MsgIdx)
+CourseTask::setPosStaffCreditBalloonGuide(sead::Vector3<float> const&)
+CourseTask::isEndStaffCreditBalloonGuide() const
+CourseTask::onEndReqStaffCreditBalloonGuide()
+CourseTask::isDispStaffCreditBalloonGuide() const
+CourseTask::setStaffCreditBalloonGuideControllNo(int)
+CourseTask::startSpeedUp(bool)
+CourseTask::setDispHUD(bool)
+CourseTask::saveStaffCreditHighScore()
+CourseTask::isDispTimeUp()
+CourseTask::isNormalGameCourse() const
+*/
 
 // vtbl Address: 0x100B734C
 class CourseTask : public sead::CalculateTask
@@ -17,73 +93,73 @@ class CourseTask : public sead::CalculateTask
     SEAD_TASK_SINGLETON_DISPOSER(CourseTask)
 
 public:
-    static FieldGameData& getActiveGameData()
+    static GameInfo& getActiveGameData()
     { 
         return
             (instance() != nullptr)
                 ? *instance()->getGameData()
-                : FieldGame::instance()->getGameData();
+                : PermanentGameInfo::instance()->getGameData();
     }
 
 public:
     // Address: 0x024BCAA0
     CourseTask(const sead::TaskConstructArg& arg);
     // Address: 0x024BC950
-    virtual ~CourseTask();
+    ~CourseTask() override;
 
     // Address: 0x024C01DC
-    void setSubjectClear();
+    void setChallengeClear();
     // Address: 0x024C01F4
-    void setSubjectFail();
+    void setChallengeFailure();
 
     /**
      * @brief Activates the bonus time animation and adds the amount to the clock when it's done.
      * @param player_id Which player's location to display the animation from.
      * @par Address: 0x024C0D20
      */
-    void doBonusTime(s8 player_id);
+    void startBonusTime(s32 player_id);
 
-    GamesceneBase* getGamescene()
+    GameSceneBase* getGamescene()
     {
         return mGamescene;
     }
 
     // Address: 0x024C0D6C
-    bool getGamesceneUnkBool() const;
+    bool isBonusTimeDemo();
 
-    FieldGameData* getGameData()
+    GameInfo* getGameData()
     {
-        return &mGameData;
+        return &mGameInfo;
     }
 
-    const FieldGameData* getGameData() const
+    const GameInfo* getGameData() const
     {
-        return &mGameData;
+        return &mGameInfo;
     }
 
-    FieldPlayerData* getPlayerData(s32 index)
+    PlayerInfo* getPlayerInfo(s32 index)
     {
-        return &mGameData.getPlayerData(index);
+        return &mGameInfo.getPlayerInfo(index);
     }
 
-    const FieldPlayerData* getPlayerData(s32 index) const
+    const PlayerInfo* getPlayerInfo(s32 index) const
     {
-        return &mGameData.getPlayerData(index);
+        return &mGameInfo.getPlayerInfo(index);
     }
 
-    FieldGameMode::Mode getGameMode() const
+    GameMode::Mode getGameMode() const
     {
-        return mGameData.getGameMode().getMode();
+        return mGameInfo.getGameMode().getMode();
     }
 
     bool isMiniGame() const
     {
-        return mGameData.getGameMode().isMiniGame();
+        return mGameInfo.getGameMode().isWithMiiMode();
     }
 
     void incEnemyDown(s32 player_no)
     {
-        getPlayerData(player_no)->enemy_down_cnt++;
+        getPlayerInfo(player_no)->enemy_down_cnt++;
     }
 
     u32 getExeFrame() const
@@ -91,13 +167,13 @@ public:
         return mExeFrame;
     }
 
-private:
+protected:
     bool            mCourseRestart;
-    GamesceneBase*  mGamescene;
+    GameSceneBase*  mGamescene;
     u32             _d0[(0x124 - 0xD0) / sizeof(u32)];
-    FieldGameData   mGameData;
+    GameInfo        mGameInfo;
     u32             _308[(0x44C - 0x308) / sizeof(u32)];
     u32             mExeFrame;
     u32             _450[(0x5A4 - 0x450) / sizeof(u32)];
 };
-static_assert(sizeof(CourseTask) == 0x5A4);
+static_assert(sizeof(CourseTask) == 0x5A4, "CourseTask size mismatch");

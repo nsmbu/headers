@@ -36,8 +36,8 @@ struct ActorData
     {
         s32 offset_x;       // (X) Offset to center of the spawn range bounding box
         s32 offset_y;       // (Y) ^^^
-        s32 half_size_x;    // (X) Half the size of the spawn range bounding box
-        s32 half_size_y;    // (Y) ^^^
+        s32 radius_x;    // (X) Half the size of the spawn range bounding box
+        s32 radius_y;    // (Y) ^^^
     }   spawn_range;
     struct {
         u16 up;
@@ -54,7 +54,7 @@ static_assert(sizeof(ActorData) == 0x24, "ActorData size mismatch");
 
 class ActorBase;
 struct ActorCreateParameter;
-class ModelResource;
+class ModelRes;
 
 typedef ActorBase* (*ActorFactory)(const ActorCreateParameter&);
 
@@ -153,7 +153,7 @@ public:
     // Address: 0x020196CC
     void unloadResource();
     // Address: 0x020196E4
-    ModelResource* getMdlResource(u32 index) const;
+    ModelRes* getMdlResource(u32 index) const;
 
     static Profile* getProfile(ProfileID id);
 

@@ -2,19 +2,19 @@
 
 #include <actor/ActorBase.h>
 #include <actor/ActorCulling.h>
-#include <collision/ActorCollisionCheck.h>
-#include <effect/EffectID.h>
+#include <collision/Collision.h>
+#include <effect/EffectLabel.h>
 #include <fukidashi/FukidashiType.h>
 #include <map/WaveType.h>
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 #include <utility/Direction.h>
 
 #define ACTOR_DEFAULT_GRAVITY                   -0.1875f
 #define ACTOR_DEFAULT_MAX_FALL_SPEED            -4.0f
 
-class ActorBgCollisionCheck;
 class BgCollision;
-class ChibiYoshiAwaData;
+class ObjBgBase;
+class ChibiBubbleCallback;
 class ChibiEatCallback;
 class EatCallback;
 class PropelParts;
@@ -74,7 +74,7 @@ public:
     // Address: 0x02000328
     virtual void reviveCc();
 
-    virtual const ActorBgCollisionCheck* getBcConstPtr() const
+    virtual const BgCollision* getBcConstPtr() const
     {
         return nullptr;
     }
@@ -109,33 +109,36 @@ public:
     // Address: 0x02000394
     bool checkCarried(s32* player_no) const;
 
-    s32 getComboCnt() const
+    s32 getComboCount() const
     {
-        return mComboCnt;
+        return mComboCount;
     }
 
     // Address: 0x02000418
-    void clrComboCnt();
+    void clrComboCount();
     // Address: 0x0200042C
-    void incComboCnt();
+    void incComboCount();
 
     // Address: 0x02000454
     void slideComboSE(s32 combo_cnt, bool combo_type_2);
 
-    // Address: 0x020005A4
-    s32 searchNearPlayer(sead::Vector2f* out) const; // Returns -1 if no player found
+    /**
+     * @brief Returns -1 if no player found
+     * @par Address: 0x020005A4
+     */
+    s32 searchNearPlayer(sead::Vector2f* out) const;
 
     // Address: 0x020005EC
-    DirType getDir2PlayerLR(const sead::Vector3f& position) const;
+    Dir getDir2PlayerLR(const sead::Vector3f& position) const;
     // Address: 0x020006B4
-    DirType getDir2PlayerUD(const sead::Vector3f& position) const;
+    Dir getDir2PlayerUD(const sead::Vector3f& position) const;
 
-    DirType getDir2PlayerLR()
+    Dir getDir2PlayerLR()
     {
         return getDir2PlayerLR(mPos);
     }
 
-    DirType getDir2PlayerUD()
+    Dir getDir2PlayerUD()
     {
         return getDir2PlayerUD(mPos);
     }
@@ -153,8 +156,11 @@ public:
      */
     bool actorExecCullCheck(u16 flag);
 
-    // Address: 0x02002AD8
-    virtual void allEnemyDeathEffSet(); // Spawn burst effect at instances where all enemies die (such as touching goal pole or defeating boss), called if profile flag bit 4, 5 or 7 is set
+    /**
+     * @details Spawn burst effect at instances where all enemies die (such as touching goal pole or defeating boss), called if profile flag bit 4, 5 or 7 is set
+     * @par Address: 0x02002AD8
+     */
+    virtual void allEnemyDeathEffSet();
     // Address: 0x02002ADC
     virtual void waterSplashEffect(const sead::Vector3f& pos);
     // Address: 0x02002AE0
@@ -178,12 +184,12 @@ public:
     void deleteActor_(bool manual_deleted);
 
 public:
-    ActorCollisionCheck& getCollisionCheck()
+    Collision& getCollisionCheck()
     {
         return mCollisionCheck;
     }
 
-    const ActorCollisionCheck& getCollisionCheck() const
+    const Collision& getCollisionCheck() const
     {
         return mCollisionCheck;
     }
@@ -198,12 +204,12 @@ public:
         return mIsDrawEnable;
     }
 
-    DirType getDirection() const
+    Dir getDirection() const
     {
         return mDirection;
     }
 
-    void setDirection(DirType dir)
+    void setDirection(Dir dir)
     {
         mDirection = dir;
     }
@@ -389,7 +395,7 @@ public:
         return mBlockHitTimer;
     }
 
-    DirType getBlockHitDirection() const
+    Dir getBlockHitDirection() const
     {
         return mBlockHitDirection;
     }
@@ -399,7 +405,7 @@ public:
         mBlockHitTimer = time;
     }
 
-    void setBlockHitDirection(DirType dir)
+    void setBlockHitDirection(Dir dir)
     {
         mBlockHitDirection = dir;
     }
@@ -496,22 +502,22 @@ protected:
     void carryFukidashiCancel_(FukidashiType action, s32 player_no);
 
     // Address: 0x02001DC4
-    bool checkPressBgLR_(const ActorBgCollisionCheck& bc);
+    bool checkPressBgLR_(const BgCollision& bc);
     // Address: 0x0200222C
-    bool checkPressBgUD_(const ActorBgCollisionCheck& bc);
+    bool checkPressBgUD_(const BgCollision& bc);
 
     // Address: 0x02002594
-    bool setBreakPressObjBgLR_(const ActorBgCollisionCheck& bc);
+    bool setBreakPressObjBgLR_(const BgCollision& bc);
     // Address: 0x02002664
-    bool setBreakPressObjBgUD_(const ActorBgCollisionCheck& bc);
+    bool setBreakPressObjBgUD_(const BgCollision& bc);
 
     // Address: 0x0200272C
-    bool checkInternalIceBlock_(const ActorBgCollisionCheck& bc);
+    bool checkInternalIceBlock_(const BgCollision& bc);
 
     // Address: 0x02002390
-    bool setEnemyIceBreakReq_(const BgCollision* bg_collision);
+    bool setEnemyIceBreakReq_(const ObjBgBase* bg_collision);
     // Address: 0x020024E0
-    bool setDrcBlockBreakReq_(const BgCollision* bg_collision);
+    bool setDrcBlockBreakReq_(const ObjBgBase* bg_collision);
 
     void setPosSuddenly_(const sead::Vector3f& position)
     {
@@ -524,27 +530,27 @@ protected:
     Actor* searchCarryFukidashiPlayer_(FukidashiType action) const;
 
     // Address: 0x02001AF4
-    bool isEnablePressObjBg_(const BgCollision* bg_collision) const;
+    bool isEnablePressObjBg_(const ObjBgBase* bg_collision) const;
 
     // Address: 0x02001C08
-    bool checkPressBgWall_(const ActorBgCollisionCheck& bc, DirType direction) const;
+    bool checkPressBgWall_(const BgCollision& bc, Dir direction) const;
     // Address: 0x02002098
-    bool checkPressBgHead_(const ActorBgCollisionCheck& bc) const;
+    bool checkPressBgHead_(const BgCollision& bc) const;
     // Address: 0x02001F04
-    bool checkPressBgFoot_(const ActorBgCollisionCheck& bc) const;
+    bool checkPressBgFoot_(const BgCollision& bc) const;
 
     // Address: 0x02001B2C
-    bool isBreakPressObjBg_(const BgCollision* bgcol_approaching_side, const BgCollision* bgcol_fixed_side) const;
+    bool isBreakPressObjBg_(const ObjBgBase* bgcol_approaching_side, const ObjBgBase* bgcol_fixed_side) const;
 
     // Address: 0x02000720
     u32 checkAvailableCullCheckOnQuest(const sead::BoundBox2f& src_range);
 
 protected:
-    DirType                 mDirection;
+    Dir                     mDirection;
     s8                      mPlayerNo;
     s8                      mControllerLytPlayerNo;
     u8                      mLayer;                     // Inited to ActorCreateParameter::layer
-    sead::BitFlag8          mCollisionMask;
+    WireBitFlag8            mCollisionMask;
     f32                     mSpeedF;                    // Horizontal speed
     f32                     mMaxSpeedF;                 // Maximum horizontal speed
     f32                     mMaxFallSpeed;              // Maximum fall speed
@@ -557,9 +563,9 @@ protected:
     Angle3                  mAngle;
     Angle3                  mAnglePrev;
     sead::Vector2f          mPosDelta;                  // At start of every frame
-    ActorCollisionCheck     mCollisionCheck;
+    Collision               mCollision;
     sead::Vector2f          mVisibleAreaOffset;         // Inited to ActorData::spawn_range.offset
-    sead::Vector2f          mVisibleAreaSize;           // Inited to ActorData::spawn_range.half_size * 2
+    sead::Vector2f          mVisibleAreaSize;           // Inited to ActorData::spawn_range.radius * 2
     sead::Vector2f          mSize;
     ActorCulling::ActorCullUsable mCullLimit;           // Inited to { 256.0 + ActorData::cull_range.up,
                                                         //             256.0 + ActorData::cull_range.down,
@@ -576,11 +582,11 @@ protected:
     u8                      mSwitchFlag1;
     u16                     mCreateFlag;                // Inited to ActorData::flag
     u32                     mBlockHitTimer;
-    DirType                 mBlockHitDirection;
+    Dir                     mBlockHitDirection;
     u8                      _220;
-    DirType                 mCarryDirection;
+    Dir                     mCarryDirection;
     u32                     mThrowPlayerNo;
-    s32                     mComboCnt;
+    s32                     mComboCount;
     u32                     mProfFlag;                  // Inited to Profile::mFlag
     sead::Vector3f          mCenterOffset;
     sead::Vector3f          mPosPrev;                   // At frame start
@@ -591,6 +597,6 @@ protected:
     PropelParts*            mPropelParts;
     u8*                     _270;                       // Inited to ActorCreateParameter::_28
     f32                     mAddSpeedF;
-    ChibiYoshiAwaData*      mChibiYoshiAwaDataPtr;
+    ChibiBubbleCallback*    mChibiBubbleCallbackPtr;
 };
 static_assert(sizeof(Actor) == 0x27C, "Actor size mismatch");

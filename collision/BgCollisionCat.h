@@ -2,9 +2,12 @@
 
 #include <basis/seadTypes.h>
 
+/**
+ * @brief Defines categories of Bg collision.
+ * @note Higher value = higher priority.
+ */
 enum BgCollisionCat
 {
-    // Higher value = higher priority
     cBgCollisionCat_WaterGeyser = 0,
     cBgCollisionCat_Ice,
     cBgCollisionCat_Quicksand,
@@ -13,5 +16,5 @@ enum BgCollisionCat
     cBgCollisionCat_PairObjChild,
     cBgCollisionCat_Num
 };
-static_assert(sizeof(BgCollisionCat) == 4);
+static_assert(sizeof(BgCollisionCat) == 4, "BgCollisionCat size mismatch");
 static_assert(cBgCollisionCat_Num == 6);

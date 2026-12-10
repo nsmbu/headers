@@ -21,8 +21,13 @@ public:
         cLayer3D_DRC          = LayerMgr::cLayer_DRC_User_2,
         cLayer2D_DRC          = LayerMgr::cLayer_DRC_User_3,
     };
+
+    class Layer2D // TODO
+    {
     
+    };
+
 public:
     // Address: 0x021EE9E4
-    static void createLayers(sead::Heap* heap);
+    static void initialize(sead::Heap* heap);
 };

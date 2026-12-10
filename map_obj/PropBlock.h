@@ -13,7 +13,7 @@ public:
     // Address: 0x02868440
     PropBlock(const ActorCreateParameter& param);
 
-private:
+protected:
     u32 _1800[(0x1C4C - 0x1800) / sizeof(u32)];
 };
 static_assert(sizeof(PropBlock) == 0x1C50, "PropBlock size mismatch");

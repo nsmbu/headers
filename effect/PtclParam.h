@@ -1,6 +1,6 @@
 #pragma once
 
-#include <basis/seadTypes.h>
+#include <heap/seadHeap.h>
 
 struct PtclParam
 {
@@ -18,4 +18,22 @@ struct PtclParam
                transZ == 0.0f;
     }
 };
-static_assert(sizeof(PtclParam) == 0x14);
+static_assert(sizeof(PtclParam) == 0x14, "PtclParam size mismatch");
+
+class PtclParamMgr
+{
+public:
+    // Address: 0x022AF57C
+    PtclParamMgr();
+
+    // Address: 0x022AF5BC
+    void initialize(sead::Heap* heap);
+
+    // Address: 0x022AF650
+    const PtclParam* getPtclParam(s32 index) const;
+
+protected:
+    const PtclParam*    mParam;
+    u32                 mParamNum;
+};
+static_assert(sizeof(PtclParamMgr) == 0x8, "PtclParamMgr size mismatch");

@@ -5,6 +5,15 @@
 #include <system/ParallelExecuter.h>
 #include <thread/seadAtomic.h>
 
+/*
+CourseSelectParallelExecuter::prepare(sead::Heap*)
+CourseSelectParallelExecuter::asyncLoop_(sead::Thread*, long)
+CourseSelectParallelExecuter::clear()
+CourseSelectParallelExecuter::executeAll()
+CourseSelectParallelExecuter::startAsyncProcess_(long)
+CourseSelectParallelExecuter::asyncExecuteAll_()
+*/
+
 class CourseSelectParallelExecuter
 {
 public:
@@ -13,7 +22,7 @@ public:
     // Address: 0x022066DC
     virtual ~CourseSelectParallelExecuter();
 
-private:
+protected:
     RenderObjBase* mRenderObjs[4096];
     u32 mUseCount;
     sead::FixedPtrArray<ParallelExecuter, 3> mParallelExecuters;

@@ -5,7 +5,7 @@
 #include <basis/seadTypes.h>
 
 class UniqueID;
-class BgCollision;
+class ObjBgBase;
 
 class PlayerRideUtil
 {
@@ -14,9 +14,9 @@ public:
 
 public:
     // Address: 0x02857AF8
-    static u32 getRideFlag(UniqueID* ice_actor_id_array, u32* ice_actor_id_num, const BgCollision& bg_collision);
+    static u32 getRideFlag(UniqueID* ice_actor_id_array, u32* ice_actor_id_num, const ObjBgBase& bg_collision);
 
-    static u32 getRideFlag(const BgCollision& bg_collision)
+    static u32 getRideFlag(const ObjBgBase& bg_collision)
     {
         UniqueID ice_actor_id_array[cIceActorIDArraySize];
         u32 ice_actor_id_num = 0;

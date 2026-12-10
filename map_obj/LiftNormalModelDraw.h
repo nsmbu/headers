@@ -4,7 +4,7 @@
 
 #include <actor/ActorAdditionalHeap.h>
 #include <graphics/AnimModel.h>
-#include <graphics/ModelResource.h>
+#include <graphics/ModelRes.h>
 #include <utility/Angle3.h>
 
 class LiftNormalModelDraw
@@ -39,14 +39,14 @@ public:
     // Address: 0x027BE4FC
     void draw();
 
-    ModelResource* getModelResource() const
+    ModelRes* getModelResource() const
     {
-        return mModelResource;
+        return mModelRes;
     }
 
-    void setModelResource(ModelResource* res)
+    void setModelResource(ModelRes* res)
     {
-        mModelResource = res;
+        mModelRes = res;
     }
 
     AnimModel* getShortAnimModel(u32 index) const
@@ -174,7 +174,7 @@ public:
         return mActorAdditionalHeap;
     }
 
-private:
+protected:
     // Address: 0x027BD2D8
     void modelset();
 
@@ -187,8 +187,8 @@ private:
     // Address: 0x027BE2CC
     void center_pos_set();
 
-private:
-    ModelResource* mModelResource;
+protected:
+    ModelRes* mModelRes;
     AnimModel* mShortAnimModel[3];
     AnimModel* mLongAnimModel[30];
     sead::Vector3f mPos;

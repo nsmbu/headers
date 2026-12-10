@@ -3,6 +3,7 @@
 #include <heap/seadDisposer.h>
 
 class Actor;
+class BossDemo;
 
 class ActorSubMgr
 {
@@ -50,6 +51,11 @@ public:
     s32 getQuakeComboCount() const
     {
         return mQuakeComboCount;
+    }
+
+    BossDemo* getCurBossDemo() const
+    {
+        return mCurBossDemo;
     }
 
     // Address: 0x0200BC34
@@ -104,7 +110,10 @@ public:
     void allEnemyDeathCheck();
 
 protected:
-    u32 _10[(0xAC - 0x10) / sizeof(u32)];
+    f32 mGoalPoleXPos;
+    u8 _14;
+    BossDemo* mCurBossDemo;
+    u32 _1C[(0xAC - 0x1C) / sizeof(u32)];
     s32 mKuriboNum;
     s32 mKakiboNum;
     u32 _b4[(0xF0 - 0xB4) / sizeof(u32)];

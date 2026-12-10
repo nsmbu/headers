@@ -1,14 +1,14 @@
 #pragma once
 
 #include <player/PlayerEnum.h>
-#include <state/FStateID.h>
+#include <state/MStateID.h>
 
 #include <container/seadRingBuffer.h>
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 
-class EventGoalActorStop;
+class EventGoal;
 
 class PlayerDemoMgr
 {
@@ -166,7 +166,7 @@ public:
 
     void stopBgmGoalDemo();
 
-    EventGoalActorStop* getGoalStopEvent() const
+    EventGoal* getGoalStopEvent() const
     {
         return mEventGoalActorStop;
     }
@@ -200,7 +200,7 @@ protected:
     bool                                   mIsEnableCheckDemoNo;
     sead::BitFlag32                        mFlag;
     u32                                    _1c8[(0x1D8 - 0x1C8) / sizeof(u32)];
-    EventGoalActorStop*                    mEventGoalActorStop;
+    EventGoal*                    mEventGoalActorStop;
     u32                                    _1dc[(0x1F4 - 0x1DC) / sizeof(u32)];
 };
 static_assert(sizeof(PlayerDemoMgr) == 0x1F4, "PlayerDemoMgr size mismatch");

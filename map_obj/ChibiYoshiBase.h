@@ -18,7 +18,7 @@ public:
         return mCarryPlayerNo;
     }
 
-private:
+protected:
     u32 _17a0[(0x18B0 - 0x17A0) / sizeof(u32)];
     s8 mCarryPlayerNo;
     u32 _18b4[(0x1A78 - 0x18B4) / sizeof(u32)];

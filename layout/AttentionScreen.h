@@ -1,9 +1,11 @@
 #pragma once
 
 #include <layout_sys/AnimLayout.h>
-#include <state/FStateMgr.h>
+#include <state/MStateMgr.h>
 
 #include <layer/aglRenderInfo.h>
+
+// Cafe only.
 
 // vtbl Address: 0x100C52A0
 class AttentionScreen
@@ -71,7 +73,7 @@ public:
     }
 
 protected:
-    FStateMgr<AttentionScreen>              mStateMgr;
+    MStateMgr<AttentionScreen>              mStateMgr;
     AnimLayout<2>                           mLayout;
     sead::SafeArray<nw::lyt::Pane*, 2>      mNPane;
     sead::SafeArray<nw::lyt::Picture*, 3>   mPPane;

@@ -1,6 +1,81 @@
 #pragma once
 
+#include <actor/ScoreMgr.h>
+#include <game/SubjectWork.h>
+
 #include <heap/seadDisposer.h>
+
+/*
+SubjectMgr::initialize()
+SubjectMgr::acmClearSubjectNum(SubjectEnum::UICategory) const
+SubjectMgr::checkEnableNewSubject(unsigned int) const
+SubjectMgr::acmSubjectIndex(unsigned int*, unsigned int) const
+SubjectMgr::getUICountDispType() const
+SubjectMgr::getUICategory() const
+SubjectMgr::getCoinNumMax() const
+SubjectMgr::getEnemyDamageLimit() const
+SubjectMgr::getEnemyDamageNum() const
+SubjectMgr::getBlewBubbleNum() const
+SubjectMgr::getKilledEnemyNum() const
+SubjectMgr::getRideOnEnemyNum() const
+SubjectMgr::getGotStarCoinNum() const
+SubjectMgr::setSubjectData(unsigned int)
+SubjectMgr::setSubjectData_(HIOSubject::HIOSubjectData::tagSubjectData const&)
+SubjectMgr::areaStarted()
+SubjectMgr::isPassedSubject() const
+SubjectMgr::setupCourseTime() const
+SubjectMgr::getTimeLimit_() const
+SubjectMgr::acmContinuous1upCount(unsigned int*) const
+SubjectMgr::isTargetEnemy(SubjectMgr::EnemyID) const
+SubjectMgr::isEnableBlockChallenge(unsigned int) const
+SubjectMgr::isGoalRingPassed(unsigned int) const
+SubjectMgr::isEnableToCreateLift() const
+SubjectMgr::blewBubblesByChibiYoshi()
+SubjectMgr::missedShell()
+SubjectMgr::judgeCoinGet_()
+SubjectMgr::judgeContinuous1up_()
+SubjectMgr::checkEnemyErasedAllExceptNokonoko()
+SubjectMgr::checkAllEnemyErasedExceptNokonoko_()
+SubjectMgr::erasedJugemCloud()
+SubjectMgr::missedItemStar()
+SubjectMgr::pSwitchTurnedOff()
+SubjectMgr::preGetUnitCoin(unsigned int)
+SubjectMgr::calcAreaAllCoinNum_(unsigned int)
+SubjectMgr::landOnBlockOdai()
+SubjectMgr::killedTheBoss()
+SubjectMgr::clearedInTime_()
+SubjectMgr::landOnWaterIntermittentBoss()
+SubjectMgr::rideOnEnemyDestroyedWithoutRiding()
+SubjectMgr::missedEnemy(SubjectMgr::EnemyID)
+SubjectMgr::playerStatusStarStart()
+SubjectMgr::playerStatusStarEnded()
+SubjectMgr::endContinuous1up_(SubjectWorkPerPassCheckType::Continuous1upWork::WayOf1up)
+SubjectMgr::playerDamaged()
+SubjectMgr::judgeKillEnemy_()
+SubjectMgr::judgeGetCoinLandAfterKillAllEnemies_()
+SubjectMgr::countContinuous1up(ScoreMgr::ScoreType, SubjectWorkPerPassCheckType::Continuous1upWork::WayOf1up)
+SubjectMgr::gotStarCoin(unsigned int)
+SubjectMgr::gotStarCoinByPlayerBody(unsigned int)
+SubjectMgr::preGetCoin(unsigned int)
+SubjectMgr::gotCoin(unsigned int)
+SubjectMgr::incDamagedEnemyNum_()
+SubjectMgr::enemyDead(SubjectMgr::EnemyID)
+SubjectMgr::checkAllEnemyDeath_()
+SubjectMgr::playerGoaled(unsigned int)
+SubjectMgr::judgeCoinGet_(unsigned int)
+SubjectMgr::judgeCoinAvoid_(unsigned int)
+SubjectMgr::judgeHowFew_(unsigned int)
+SubjectMgr::acmInitialEnemyNumSubjectAll_()
+SubjectMgr::judgeHowMuch_(unsigned int)
+SubjectMgr::acmPlayTime_() const
+SubjectMgr::judgeHowMuchTime_(unsigned int)
+SubjectMgr::goalRingPassed(unsigned int)
+SubjectMgr::checkEnemyStep(SubjectMgr::EnemyID)
+SubjectMgr::checkGoalPole1up(SubjectMgr::EnemyID)
+SubjectMgr::resetData_()
+SubjectMgr::subjectFailedIfCan_(bool)
+SubjectMgr::judgeHowFewTime_(unsigned int)
+*/
 
 class SubjectMgr
 {
@@ -23,53 +98,51 @@ public:
     };
     static_assert(cMode_Num == 4);
 
-    enum FinishType
+    enum PlayerEndType
     {
-        cFinishType_Invalid = 6
+        cPlayerEndType_Invalid = 6
     };
 
-    enum ComboType
+    enum EnemyID
     {
-        //
-        cComoType_PlFumi = 1,
-        cComoType_PlStar,
-        cComoType_AcCombo,
-        //
-        cComoType_PlCombo = 5
+        
     };
 
 public:
+    // Address: 0x024CDA48
+    SubjectMgr();
+
     // Address: 0x024CED80
-    void onPlFumiCntClr();
+    void resetContinuous1upTread();
     // Address: 0x024CEEE0
-    void onAcComboCntClr();
+    void resetContinuous1upShell();
 
     // Address: 0x024CEF28
-    void onPlChangeState();
+    void resetContinuous1upOthers();
 
     // Address: 0x024CEF94
-    void incEnDieAwa();
+    void enemyDeadByBubble();
 
     // Address: 0x024CF4A0
-    FinishType getFinishType() const;
+    PlayerEndType getPlayerEndType() const;
 
     // Address: 0x024CF734
-    void setCloudOn();
+    void playerRideOnJugemsCloud();
 
     // Address: 0x024CF74C
-    void onComboCntInc(s32 cnt, ComboType type);
+    void countContinuous1up(ScoreMgr::ScoreType score, SubjectWorkPerPassCheckType::Continuous1upWork::WayOf1up one_up);
 
     // Address: 0x024CFAA0
-    void onEnSpinFumi();
+    void enemyDamagedBySpin();
 
     // Address: 0x024CFB00
-    void onAcDamage();
+    void enemyDamaged();
 
     // Address: 0x024CFE14
-    void onEnDeath(s32);
+    void enemyDead(EnemyID enemy_id);
 
     // Address: 0x024D03C0
-    void setFinishSubjectCoin(s32 coin_num);
+    void playerMissedExceptTimeUp(u32 coin_num);
 
     bool isDisableAreaExit() const
     {
@@ -116,4 +189,4 @@ protected:
     u8      mMode;
     u8      _1e80[0x1E84 - 0x1E80];
 };
-static_assert(sizeof(SubjectMgr) == 0x1E84);
+static_assert(sizeof(SubjectMgr) == 0x1E84, "SubjectMgr size mismatch");

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <state/FStateMgr.h>
+#include <state/MStateMgr.h>
 #include <utility/Angle.h>
 #include <utility/Direction.h>
 #include <prim/seadSafeString.h>
@@ -335,7 +335,7 @@ public:
     static f32 cUnitSizeY;
 
 protected:
-    FStateMgr<LineManager>                  mStateMgr;
+    MStateMgr<LineManager>                  mStateMgr;
     sead::UnsafeArray<sead::Vector2f, 7>    _24;
     sead::Vector2f                          mSpeed;
     sead::Vector2f                          mPos;

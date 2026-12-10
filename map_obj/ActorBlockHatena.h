@@ -21,12 +21,13 @@ protected:
 
 public:
     // Address: 0x026A52EC
-    void updateLiquidEffects() override;
+    void checkInWater() override;
     // Address: 0x026A5330
-    void onBumpDiff() override;
+    void switchFlagOn_() override;
     // Address: 0x026A5394
-    void postBump() override;
+    void checkPosSuddenly() override;
     // Address: 0x026A5434
-    u32 vf32C() override;
+    u32 checkParentLost() override;
+    
 };
 static_assert(sizeof(ActorBlockHatena) == 0x1CD0, "ActorBlockHatena size mismatch");

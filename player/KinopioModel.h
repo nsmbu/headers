@@ -2,6 +2,10 @@
 
 #include <player/PlayerModel.h>
 
+/*
+KinopioModel::setKinopioNpcColorAnm_(AnimModelBase*, sead::SafeStringBase<char>)
+*/
+
 // vtbl Address: 0x10174520
 class KinopioModel : public PlayerModel
 {
@@ -14,46 +18,46 @@ public:
 
 public:
     // Address: 0x0296EBDC
-    KinopioModel(Type type, PlayerMode mode, SceneType scene_type, bool override_lightmap);
+    KinopioModel(PlayerModelType type, PlayerMode mode, Renderer::SceneType scene_type, bool override_lightmap);
 
     // Address: 0x0296ED84
     void draw() override;
 
     // Address: 0x0296ED88
-    void setColorType(ColorType color_type, bool keep_head_konst3) override;
+    void setBodyColorType(BodyColorType color_type, bool keep_head_konst3) override;
 
     // Address: 0x0296F138
-    void play() override;
+    void playAnimation() override;
 
     // Address: 0x0296F16C
-    void calcImpl() override;
+    void calcCore_() override;
 
     // Address: 0x0296F1A0
-    void setTexAnmTypeImpl(TexAnmType type) override;
+    void setFaceExpressionImpl_(PlayerAnm::FaceExpression type) override;
 
     // Address: 0x0296FAD4
-    bool setPersonalAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id, bool body) override;
+    bool setPersonalAnm_(ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id, bool body) override;
     // Address: 0x02971078
-    bool setPersonalRideAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id) override;
+    bool setPersonalRideAnm_(ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id) override;
 
     // Address: 0x029711B4
-    f32 getAimMotionShareScale() override;
+    f32 getAimMotionShareScale_() override;
 
-    f32 getStoopOffsetTarget() override
+    f32 getStoopOffset_() override
     {
         return 0.0f;
     }
 
     // Address: 0x02971234
-    f32 getTevColor0Alpha(s32 idx_material) override;
+    f32 getHeadTevColor0Alpha(s32 idx_material) const override;
     // Address: 0x02971250
-    void setTevColor0Alpha(s32 idx_material, f32 value) override;
+    void setHeadTevColor0Alpha(s32 idx_material, f32 value) override;
 
     // Address: 0x0297126C
-    void setMusaPtoNmlAnm() override;
+    void playInfinityFlyingColorAnm() override;
 
 protected:
-    ModelResource*                          mKinopioAnmRes;
+    ModelRes*                               mKinopioAnmRes;
     sead::SafeArray<f32, cMaterialMaxNum>   mTevColor0Alpha;
 };
-static_assert(sizeof(KinopioModel) == 0x22C);
+static_assert(sizeof(KinopioModel) == 0x22C, "KinopioModel size mismatch");

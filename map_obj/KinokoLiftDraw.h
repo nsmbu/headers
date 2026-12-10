@@ -17,7 +17,7 @@ struct KinokoLiftResHIO
 };
 static_assert(sizeof(KinokoLiftResHIO) == 0x28);
 
-class ModelResource;
+class ModelRes;
 
 class KinokoLiftDraw
 {
@@ -36,7 +36,7 @@ public:
     }
 
     // Address: 0x027A7BA0
-    void initialize(const ModelResource* mdl_res, bool kasa_use_actor_zpos, f32 kasa_mid_half_width, f32 stem_height, f32 tex_anm_frame);
+    void initialize(const ModelRes* mdl_res, bool kasa_use_actor_zpos, f32 kasa_mid_half_width, f32 stem_height, f32 tex_anm_frame);
 
     // Address: 0x027A7D70
     void calc(sead::Vector3f* kasa_pos, const sead::Vector3f& pos, f32 height, Angle = 0, Angle = 0);

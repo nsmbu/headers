@@ -6,6 +6,21 @@
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 
+/*
+BalloonMgr::clearBalloonInfo()
+BalloonMgr::setItemID(UniqueID)
+BalloonMgr::isItemFromBalloonExsitMaxNum_()
+BalloonMgr::execute()
+BalloonMgr::isModeItemBalloonCreateAvailable_()
+BalloonMgr::checkPlayerMutated()
+BalloonMgr::isBalloonExistAlready_()
+BalloonMgr::countNormalModePlayerNum_(int*)
+BalloonMgr::createItemBalloon_()
+BalloonMgr::checkIsBalloonProtectArea(sead::BoundBox2<float> const&)
+BalloonMgr::checkIsBalloonProtectArea(sead::Vector3<float> const*, sead::Vector3<float> const*, sead::Vector3<float> const*, sead::Vector3<float> const*)
+BalloonMgr::checkIsBalloonProtectArea(sead::Vector2<float> const*, sead::Vector2<float> const*, sead::Vector2<float> const*, sead::Vector2<float> const*)
+*/
+
 class BalloonMgr
 {
     // createInstance()                             Address: 0x024B8E64
@@ -17,6 +32,15 @@ class BalloonMgr
     SEAD_SINGLETON_DISPOSER(BalloonMgr)
 
 public:
+    enum BalloonAppearType
+    {
+        
+    };
+
+public:
+    // Address: 0x024B8D7C
+    BalloonMgr();
+
     void onDemo()
     {
         mIsActive = false;
@@ -40,7 +64,7 @@ public:
     }
 
     // Address: 0x024B953C
-    void createRevivalBallon(const sead::Vector3f& pos, s32 type, s32 player_no);
+    void createRevivalBalloon(const sead::Vector3f& pos, BalloonAppearType type, s32 player_no) const;
 
 protected:
     u32     _10;
@@ -57,4 +81,4 @@ protected:
         5
     >       mBalloonItemID;
 };
-static_assert(sizeof(BalloonMgr) == 0x3C);
+static_assert(sizeof(BalloonMgr) == 0x3C, "BalloonMgr size mismatch");

@@ -2,6 +2,8 @@
 
 #include <ptcl/seadPtclSystem.h>
 
+// TODO: idk about this, might have been reworked
+
 class PtclUserShaderCallback
 {
 protected:

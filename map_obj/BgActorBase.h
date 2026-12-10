@@ -2,9 +2,9 @@
 
 #include <actor/ActorState.h>
 #include <graphics/AnimModel.h>
-#include <collision/ActorBoxBgCollision.h>
+#include <collision/RectangleObjBg.h>
 #include <map_obj/Wave.h>
-#include <state/FStateVirtualID.h>
+#include <state/MStateVirtualID.h>
 
 // vtbl Address: 0x100FCF48
 class BgActorBase : public ActorMultiState
@@ -151,8 +151,8 @@ protected:
     u8                       _17cc[4]; // Unknown values
     sead::Vector3f           _17d0;
     sead::Vector3f           _17dc;
-    ActorBoxBgCollision      mCollider;
-    BgCollision::LineInitArg mColliderInfo;
+    RectangleObjBg      mCollider;
+    ObjBgBase::LineInitArg mColliderInfo;
     sead::Vector2f           _1a9c;
     u32                      _1aa4;
     u32                      _1aa8;

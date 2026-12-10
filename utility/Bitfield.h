@@ -62,14 +62,14 @@ public:
         mBitArray[bitToIndex(bit)] ^= makeMask(bit);
     }
 
-private:
+protected:
     void setBit_(u32 bit)
     {
         mBitArray[bitToIndex(static_cast<s32>(bit))] |= makeMask(bit);
     }
 
-private:
+protected:
     static_assert(BitNum % 32 == 0);
     u32 mBitArray[BitNum / 32];
 };
-static_assert(sizeof(Bitfield<32>) == 4);
+static_assert(sizeof(Bitfield<32>) == 0x4, "Bitfield size mismatch");

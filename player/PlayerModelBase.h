@@ -1,7 +1,10 @@
 #pragma once
 
-#include <graphics/FrameCtrl.h>
-#include <utility/Angle3.h>
+#include <graphics/FrameControl.h>
+#include <graphics/Renderer.h>
+#include <graphics/RenderObjScene.h>
+#include <player/PlayerAnm.h>
+#include <utility/Angle.h>
 
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
@@ -9,8 +12,59 @@
 #include <prim/seadRuntimeTypeInfo.h>
 #include <prim/seadSafeString.h>
 
-class AnimModel;
-class ModelResource;
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
+class ModelRes;
+
+// TODO: verify this vtable
+
+enum PlayerModelType
+{
+    cPlayerModelType_Mario = 0,
+    cPlayerModelType_Luigi,
+    cPlayerModelType_NumMario,
+
+    cPlayerModelType_BlueToad = cPlayerModelType_NumMario,
+    cPlayerModelType_YellowToad,
+    cPlayerModelType_NpcToad,      // i.e., Red Toad
+
+    cPlayerModelType_Nabbit,
+    cPlayerModelType_Yoshi,
+    cPlayerModelType_Mii,
+    cPlayerModelType_Num
+};
+static_assert(cPlayerModelType_Num == 8);
+static_assert(sizeof(PlayerModelType) == 0x4, "PlayerModelType size mismatch");
+
+enum DarkType
+{
+    cDarkType_InvTevColor0 = 0,   ///< Set for normal & tower door
+    cDarkType_TevKColor3          ///< Set for castle door
+};
+static_assert(sizeof(DarkType) == 0x4, "DarkType size mismatch");
+
+enum HeadType
+{
+    cHeadType_Normal = 0,
+    cHeadType_BonusCap
+};
+static_assert(sizeof(HeadType) == 0x4, "HeadType size mismatch");
+
+/*
+PlayerModelBase::setForceReleaseBodyAnm()
+PlayerModelBase::getExtraMdlRes_() const
+PlayerModelBase::getExtraMdlResPtr_()
+PlayerModelBase::getExtraAnmRes_() const
+PlayerModelBase::getExtraAnmResPtr_()
+PlayerModelBase::getPlayerModelGenerateType_()
+
+PlayerModelBase::getBodyFrame(unsigned int) const
+
+PlayerModelBase::getJointMtxIndexImpl_(sead::Matrix34<float>*, int) const
+PlayerModelBase::getJointPosIndexImpl_(sead::Vector3<float>*, int) const
+
+PlayerModelBase::setForceReleaseBodyAnm()
+*/
 
 // vtbl Address: 0x1016BCE4
 class PlayerModelBase : public sead::IDisposer
@@ -20,92 +74,12 @@ class PlayerModelBase : public sead::IDisposer
     SEAD_RTTI_BASE(PlayerModelBase)
 
 public:
-    enum Type
-    {
-        cType_Mario = 0,
-        cType_Luigi,
-        cType_NumMario,
-
-        cType_BlueToad = cType_NumMario,
-        cType_YellowToad,
-        cType_NpcToad,      // i.e., Red Toad
-
-        cType_Nabbit,
-        cType_Yoshi,
-        cType_Mii,
-        cType_Num
-    };
-    static_assert(cType_Num == 8);
-    static_assert(sizeof(Type) == 4);
-
-    enum SceneType
-    {
-        cSceneType_Course = 0,
-        cSceneType_CourseSelect,
-        cSceneType_Unknown,
-        cSceneType_2D,              // i.e., for menus
-        cSceneType_Num
-    };
-    static_assert(sizeof(SceneType) == 4);
-    static_assert(cSceneType_Num == 4);
-    
-    enum TexAnmType
-    {
-        cTexAnmType_WaitStatic = 0,
-        cTexAnmType_Wait,
-        cTexAnmType_GoalPutOnCap,
-        cTexAnmType_PropellerGoalPutOnCap,
-        cTexAnmType_PenguinGoalPutOnCap,
-        cTexAnmType_MusaGoalPutOnCap,
-        cTexAnmType_PenguinRideGoalPutOnCap,
-        cTexAnmType_MusaRideGoalPutOnCap,
-        cTexAnmType_GoalPutOnCap_2,
-        cTexAnmType_Dam,
-        cTexAnmType_Jump,
-        cTexAnmType_Jumped,
-        cTexAnmType_Throw,
-        cTexAnmType_CourseIn,
-        cTexAnmType_CoinComp,
-        cTexAnmType_DmGlad,
-        cTexAnmType_DmGlad2,
-        cTexAnmType_DmGlad2Wait,
-        cTexAnmType_DmGlad3,
-        cTexAnmType_DmGlad3Wait,
-        cTexAnmType_DmGlad4Wait,
-        cTexAnmType_DmSad,
-        cTexAnmType_BalloonWaitDisconnect,
-        cTexAnmType_KinopioMGGlad,
-        cTexAnmType_KinopioMGSad,
-        cTexAnmType_DmCourseIn,
-        cTexAnmType_DmSad2,
-        cTexAnmType_KinopioDmThanksGift,
-        cTexAnmType_KinopioDmHail,
-        cTexAnmType_KinopioDmDamage,
-        cTexAnmType_KinopioDmAwawa,
-        cTexAnmType_KinopioDmShoot,
-        cTexAnmType_DmEscort,
-        cTexAnmType_DmEscortWait,
-        cTexAnmType_DmEnding1,
-        cTexAnmType_DmEnding1Wait,
-        cTexAnmType_DmEnding2,
-        cTexAnmType_Num
-    };
-    static_assert(cTexAnmType_Num == 37);
-    static_assert(sizeof(cTexAnmType_Num) == 4);
-
-    enum DarkTargetType
-    {
-        cDarkTargetType_InvTevColor0 = 0,   // Set for normal & tower door
-        cDarkTargetType_TevKColor3          // Set for castle door
-    };
-    static_assert(sizeof(DarkTargetType) == 4);
-
     enum Flag
     {
         cFlag_IsCarry                   = 1 <<  0,
         cFlag_IsLiftUp                  = 1 <<  1,
-        cFlag_IsBalloonChibiYoshiFly    = 1 <<  2,
-        cFlag_IsBubbleChibiYoshiShake   = 1 <<  3,
+        cFlag_IsCarryBalloonChibiYoshi  = 1 <<  2,
+        cFlag_IsCarryBubbleChibiYoshi   = 1 <<  3,
         cFlag_Bit4                      = 1 <<  4,
         cFlag_Bit5                      = 1 <<  5,
         cFlag_Bit6                      = 1 <<  6,
@@ -165,219 +139,206 @@ public:
         cFaceAngleOverrideFlag_Z = 1 << 2
     };
 
-    enum HeadType
+    enum RandomType
     {
-        cHeadType_Normal = 0,
-        cHeadType_BonusCap
+        cRandomType_Uniform = 0,
+        cRandomType_RightSkew
     };
-    static_assert(sizeof(HeadType) == 4);
+    static_assert(sizeof(RandomType) == 0x4, "PlayerModelBase::RandomType size mismatch");
 
-    enum RndType
+    enum AnmBindModel
     {
-        cRndType_Uniform = 0,
-        cRndType_RightSkew
-    };
+        cAnmBindModel_Main = 0,
+        cAnmBindModel_Body,
+        cAnmBindModel_Tail,
 
-    enum
-    {
-        cSklAnm_Main = 0,
-        cSklAnm_Body,
-        cSklAnm_BaseNum
+        cAnmBindModel_Num
     };
-    static_assert(cSklAnm_BaseNum == 2);
-    
+    static_assert(sizeof(AnmBindModel) == 0x4, "PlayerModelBase::AnmBindModel size mismtach");
+
 public:
     // Address: 0x02920CA8
     PlayerModelBase(const sead::SafeString& model_res_key, const sead::SafeString& anm_res_key);
     // Address: 0x02920E8C
-    virtual ~PlayerModelBase();
+    ~PlayerModelBase() override;
 
-    virtual void setTexAnmType(TexAnmType type) = 0;
-
-    virtual bool setPersonalAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id, bool body) = 0;
-    virtual bool setPersonalRideAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id) = 0;
-
-    virtual void setFootAnmImpl(const ModelResource* anm_res, const sead::SafeString& anm_name, FrameCtrl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) = 0;
-    virtual void setBodyAnmImpl(const ModelResource* anm_res, const sead::SafeString& anm_name, FrameCtrl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) = 0;
-
-    virtual void setAnmBind() = 0;
-
-    virtual void calcImpl() = 0;
-    virtual void calc2Impl() = 0;
-
-    virtual void setModelRenderPass(s32 idx_opa, s32 idx_xlu) = 0;
-    virtual void setModelG3dRenderFlag(u32 flag) = 0;   // ModelG3d::RenderFlag
-
-    virtual void setDark(DarkTargetType type, f32 value) = 0;
+    virtual void setFaceExpression_(PlayerAnm::FaceExpression type) = 0;
+    virtual bool setPersonalAnm_(ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id, bool body) = 0;
+    virtual bool setPersonalRideAnm_(ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id) = 0;
+    virtual void setFootAnm_(ModelRes* anm_res, const sead::BufferedSafeString& anm_name, FrameControl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) = 0;
+    virtual void setBodyAnm_(ModelRes* anm_res, const sead::BufferedSafeString& anm_name, FrameControl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) = 0;
+    virtual void setAnmBindBone_() = 0;
+    virtual void calcCore_() = 0;
+    virtual void calcFinalImpl_() = 0;
+    virtual void setDrawPriority(DrawPriorityOpa prio_opa, DrawPriorityXlu prio_xlu) = 0;
+    virtual void setDrawFlag(u32 flag) = 0;
+    virtual void setDoorDark(DarkType type, f32 value) = 0;
+    // Address: 0x02920F9C
+    virtual f32 getDefaultRate_(PlayerAnmLabel::AnmType anm_id);
+    // Address: 0x02920FB0
+    virtual f32 getDefaultBlendFrame_(PlayerAnmLabel::AnmType anm_id);
+    // Address: 0x02921524
+    virtual void setAnm(PlayerAnmLabel::AnmType anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
+    virtual void releaseBodyAnm(f32 blend_duration) = 0;
+    virtual void setCarryBodyAnm(bool bubble_reset_frame, f32 blend_duration) = 0;
+    // Address: 0x02921E50
+    virtual bool setJumpAnmVariation_(sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id, bool body);
+    // Address: 0x029220E8
+    virtual void setBodyRate(f32 rate);
+    // Address: 0x0292212C
+    virtual void setBodyFrame(f32 frame);
+    // Address: 0x02922210
+    virtual void getJointMtx(sead::Matrix34f* mtx, const sead::SafeString& name) const;
+    virtual void playAnimation() = 0;
+    // Address: 0x029224F8
+    virtual void draw();
+    // Address: 0x029229D8
+    virtual void startStarAnm()
+    {
+        mFlag.set(cFlag_IsStarAnm);
+    }
+    // Address: 0x029229E8
+    virtual void endStarAnm()
+    {
+        mFlag.reset(cFlag_IsStarAnm);
+    }
+    virtual f32 getModelScale() = 0;
 
     // Address: 0x02920EE0
-    void calcStoopOffset();
-
+    void calcStoopOffset_();
     // Address: 0x02920F88
-    void reset();
+    void resetAnmType();
 
-    // Address: 0x02920F9C
-    virtual f32 getAnmRate(s32 anm_id);
-    // Address: 0x02920FB0
-    virtual f32 getAnmBlendDuration(s32 anm_id);
-
-    // Address: 0x02921524
-    virtual void setAnm(s32 anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
     // Address: 0x02921280
-    void setBodyAnm(s32 anm_id, f32 rate, f32 frame = 0.0f, f32 blend_duration = 0.0f);
+    void setBodyAnm(PlayerAnmLabel::AnmType anm_id, f32 rate, f32 frame = 0.0f, f32 blend_duration = 0.0f);
     // Address: 0x029219F8
     void copyLinkAnm(f32 blend_duration);
 
     // Address: 0x02921444
-    void setLinkAnm(s32 anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
+    void setLinkAnm_(PlayerAnmLabel::AnmType anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
     // Address: 0x02921A40
-    void setRideAnm(s32 anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
+    void setRideAnm_(PlayerAnmLabel::AnmType anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f);
     // Address: 0x029214F0
-    void setSlopeBodyAnm(f32 blend_duration);
-    virtual void releaseBodyAnm(f32 blend_duration) = 0;
-    virtual void setCarryBodyAnm(f32 blend_duration, bool bubble_reset_frame) = 0;
+    void setSlopeBodyAnm_(f32 blend_duration);
 
     // Address: 0x02921DB4
-    void setJumpAnmRand(RndType rnd_type);
-    // Address: 0x02921E50
-    virtual bool getJumpAnmName(sead::BufferedSafeString* anm_name, s32 anm_id, bool body);
+    void setJumpAnmRand(RandomType rnd_type);
 
     // Address: 0x02921088
     void setRate(f32 rate);
     // Address: 0x029219F0
-    f32 getRate();
+    f32 getRate() const;
 
     // Address: 0x02921058
-    void setRateDirect(f32 rate);
+    void setFootRate(f32 rate);
     // Address: 0x029220E0
-    f32 getRateDirect();
+    f32 getFootRate() const;
 
-    // Address: 0x029220E8
-    virtual void setBodyRate(f32 rate);
     // Address: 0x029214E0
-    f32 getBodyRate();
+    f32 getBodyRate() const;
 
     // Address: 0x02920FC4
-    void setRateImpl(s32 skl_anm_idx, f32 rate);
+    void setRateImpl_(AnmBindModel skl_anim, f32 rate);
     // Address: 0x029214B8
-    f32 getRateImpl(s32 skl_anm_idx);
+    f32 getRateImpl_(AnmBindModel skl_anim) const;
 
     // Address: 0x0292211C
-    bool isAnmStop();
+    bool isStop() const;
     // Address: 0x02922124
-    bool isBodyAnmStop();
+    bool isBodyStop() const;
     // Address: 0x029220F0
-    bool isAnmStopImpl(s32 skl_anm_idx);
+    bool isStopImpl_(AnmBindModel skl_anim) const;
 
     // Address: 0x02921178
     void setFrame(f32 frame);
     // Address: 0x02921210
-    f32 getFrame();
+    f32 getFrame() const;
 
     // Address: 0x02921170
-    void setFrameDirect(f32 frame);
-    f32 getFrameDirect() { return getFrame(); }
+    void setFootFrame(f32 frame);
+    f32 getFootFrame() const { return getFrame(); }
 
-    // Address: 0x0292212C
-    virtual void setBodyFrame(f32 frame);
     // Address: 0x029214E8
-    f32 getBodyFrame();
+    f32 getBodyFrame() const;
 
     // Address: 0x029210F8
-    void setFrameImpl(s32 skl_anm_idx, f32 frame);
+    void setFrameImpl_(AnmBindModel skl_anim, f32 frame);
     // Address: 0x029211E8
-    f32 getFrameImpl(s32 skl_anm_idx);
+    f32 getFrameImpl_(AnmBindModel skl_anim) const;
 
     // Address: 0x02922158
-    bool checkFrame(f32 frame);
+    bool checkFrame(f32 frame) const;
     // Address: 0x02922160
-    bool checkBodyFrame(f32 frame);
+    bool checkBodyFrame(f32 frame) const;
     // Address: 0x02922134
-    bool checkFrameImpl(s32 skl_anm_idx, f32 frame);
+    bool checkFrameImpl_(AnmBindModel skl_anim, f32 frame) const;
 
     // Address: 0x02922194
-    bool isAnmLoopFrame();
+    bool isLoopNow() const;
     // Address: Deleted
-    bool isBodyAnmLoopFrame();
+    bool isBodyLoopNow() const;
     // Address: 0x02922168
-    bool isAnmLoopFrameImpl(s32 skl_anm_idx);
+    bool isLoopNowImpl_(AnmBindModel skl_anim) const;
 
     // Address: 0x0292219C
-    f32 getFrameEnd();
+    f32 getMaxFrame() const;
 
     // Address: 0x02921060
-    bool isBodyAnmOn();
+    bool isBodyAnmPlay() const;
 
     // Address: 0x029221B0
-    void getJointMtx(sead::Matrixf* mtx, s32 index);
+    void getJointMtxByIndex(sead::Matrix34f* mtx, s32 index) const;
     // Address: 0x029221D4
-    void getJointPos(sead::Vector3f* pos, s32 index);
+    void getJointPosByIndex(sead::Vector3f* pos, s32 index) const;
 
-    // Address: 0x02922210
-    virtual void getJointMtx(sead::Matrixf* mtx, const sead::SafeString& name);
     // Address: 0x029222BC
-    void getJointPos(sead::Vector3f* pos, const sead::SafeString& name);
-
-    virtual void play() = 0;
+    void getJointPos(sead::Vector3f* pos, const sead::SafeString& name) const;
 
     // Address: 0x02922304
-    void calc(const sead::Matrixf& mtx);
+    void calc(const sead::Matrix34f& mtx);
     // Address: 0x029224E8
-    void calc2();
-
-    // Address: 0x029224F8
-    virtual void draw();
+    void calcFinal();
 
     // Address: 0x02922578
     void cancelCarry();
 
     // Address: 0x029225AC
-    void onCarry();
+    void onCarryEnemy();
     // Address: 0x029225D0
-    void onLiftUp();
+    void onCarryPlayer();
     // Address: 0x029225F4
-    void onBalloonChibiYoshiFly();
+    void onCarryBalloonChibiYoshi();
 
-    void onBubbleChibiYoshiShake()
+    void onCarryBubbleChibiYoshi()
     {
-        mFlag.set(cFlag_IsBubbleChibiYoshiShake);
+        mFlag.set(cFlag_IsCarryBubbleChibiYoshi);
     }
 
     // Address: 0x0292250C
-    void offCarry();
+    void offCarryEnemy();
     // Address: 0x02922530
-    void offLiftUp();
+    void offCarryPlayer();
     // Address: 0x02922554
-    void offBalloonChibiYoshiFly();
+    void offCarryBalloonChibiYoshi();
 
-    void offBubbleChibiYoshiShake()
+    void offCarryBubbleChibiYoshi()
     {
-        mFlag.reset(cFlag_IsBubbleChibiYoshiShake);
+        mFlag.reset(cFlag_IsCarryBubbleChibiYoshi);
     }
 
     // Address: 0x0292123C
-    bool isCarry();
+    bool isCarry() const;
     // Address: 0x02921218
-    bool isLiftUp();
+    bool isCarryLiftUp() const;
 
-    bool isBalloonChibiYoshiFly() const
+    bool isCarryBalloonChibiYoshi() const
     {
-        return mFlag.isOn(cFlag_IsBalloonChibiYoshiFly);
+        return mFlag.isOn(cFlag_IsCarryBalloonChibiYoshi);
     }
 
-    bool isBubbleChibiYoshiShake() const
+    bool isCarryBubbleChibiYoshi() const
     {
-        return mFlag.isOn(cFlag_IsBubbleChibiYoshiShake);
-    }
-
-    virtual void onStarAnm()
-    {
-        mFlag.set(cFlag_IsStarAnm);
-    }
-
-    virtual void offStarAnm()
-    {
-        mFlag.reset(cFlag_IsStarAnm);
+        return mFlag.isOn(cFlag_IsCarryBubbleChibiYoshi);
     }
 
     bool isStarAnm() const
@@ -388,30 +349,31 @@ public:
     // Address: 0x02922618
     bool isFootStepTiming();
 
-    // Address: 0x029227D0
+    /**
+     * @note Cafe only.
+     * @par Address: 0x029227D0
+     */
     bool isCourseSelectScene();
 
     // Address: 0x02921D48
-    u32 rndInt(u32 max);
-
-    virtual f32 getBaseScale() = 0;
+    u32 getRandom_(u32 max);
 
     s32 getAnmID() const
     {
         return mAnm;
     }
 
-    ModelResource* getModelResFile() const
+    ModelRes* getModelResFile() const
     {
         return mModelRes;
     }
 
-    ModelResource* getAnmResFile() const
+    ModelRes* getAnmResFile() const
     {
         return mAnmRes;
     }
 
-    const sead::Matrixf& getMtxSr() const
+    const sead::Matrix34f& getMtxSr() const
     {
         return mMtxSr;
     }
@@ -426,14 +388,14 @@ public:
         return &mHeadPos;
     }
 
-    SceneType getSceneType() const
+    Renderer::SceneType getSceneType() const
     {
         return mSceneType;
     }
 
     bool isValidSceneType() const
     {
-        return 0 <= mSceneType && mSceneType < cSceneType_Num;
+        return 0 <= mSceneType && mSceneType < Renderer::cSceneType_Num;
     }
 
     u32 getAnmFlag(AnmFlagType type) const
@@ -583,9 +545,9 @@ public:
 
     void resetFaceAngleOverride()
     {
-        mFaceAngleOverride.x() = 0;
-        mFaceAngleOverride.y() = 0;
-        mFaceAngleOverride.z() = 0;
+        mFaceAngleOverride.x = 0;
+        mFaceAngleOverride.y = 0;
+        mFaceAngleOverride.z = 0;
     }
 
     void resetFaceAngleOverrideFlag()
@@ -665,20 +627,20 @@ public:
     }
 
 protected:
-    ModelResource*          mModelRes;
-    ModelResource*          mAnmRes;
+    ModelRes*               mModelRes;
+    ModelRes*               mAnmRes;
     AnimModel*              mModel;
     s32                     mAnm;
     s32                     mBodyAnm;
     s32                     mRideAnm;
     PlayerModelBase*        mLinkPlayer;
-    sead::Matrixf           mMtxSrt;
-    sead::Matrixf           mMtxSr;
+    sead::Matrix34f         mMtxSrt;
+    sead::Matrix34f         mMtxSr;
     sead::Vector3f          mHeadTopPos;
     sead::Vector3f          mHeadPos;
-    Type                    mType;
-    SceneType               mSceneType;
-    TexAnmType              mTexAnmType;
+    PlayerModelType         mType;
+    Renderer::SceneType     mSceneType;
+    PlayerAnm::FaceExpression mFaceExpression;
     s32                     mDefaultExpressionTimer;
     f32                     mOffsetY;
     f32                     mStoopOffsetCurrent;
@@ -704,4 +666,4 @@ protected:
     // Address: 0x1022ACB0
     static const sead::SafeString c2JumpedAnmVarDt[];
 };
-static_assert(sizeof(PlayerModelBase) == 0xF0);
+static_assert(sizeof(PlayerModelBase) == 0xF0, "PlayerModelBase size mismatch");

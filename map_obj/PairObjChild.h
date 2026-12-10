@@ -1,14 +1,14 @@
 #pragma once
 
-#include <collision/ActorCollisionDrcTouchCallback.h>
+#include <collision/DrcTouchCallBack.h>
 
-class PairObjChildDrcTouchCB : public ActorCollisionDrcTouchCallback
+class PairObjChildDrcTouchCB : public DrcTouchCallBack
 {
 public:
-    bool bcSetTouchNormal(BgCollision* bg_collision, const sead::Vector2f& pos) override;
-    void bcOnTouch(BgCollision* bg_collision, const sead::Vector2f& pos) override;
+    bool bcSetTouchNormal(ObjBgBase* bg_collision, const sead::Vector2f& pos) override;
+    void bcOnTouch(ObjBgBase* bg_collision, const sead::Vector2f& pos) override;
 };
-static_assert(sizeof(PairObjChildDrcTouchCB) == sizeof(ActorCollisionDrcTouchCallback));
+static_assert(sizeof(PairObjChildDrcTouchCB) == sizeof(DrcTouchCallBack));
 
 class PairObjChild
 {

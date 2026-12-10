@@ -1,9 +1,8 @@
 #pragma once
 
-#include <input/SysController.h>
-#include <utility/Angle.h>
+#include <input/SystemController.h>
+#include <input/PlayerController.h>
 
-#include <controller/seadControllerBase.h>
 #include <heap/seadDisposer.h>
 #include <random/seadRandom.h>
 
@@ -18,33 +17,23 @@ class InputMgr
     SEAD_SINGLETON_DISPOSER(InputMgr)
 
 public:
-    class Controller : public sead::ControllerBase
+    enum Mode
     {
-    public:
-        // Address: 0x0250EC54
-        Controller();
-
-        // Address: 0x0250ECAC
-        Angle getTilt(const Angle& dead_zone = Angle(5.0f), f32 scale = 1.0f);
-
-    private:
-        u16 mTilt;
-        u8 _132;
+        
     };
-    static_assert(sizeof(Controller) == 0x134, "InputMgr::Controller size mismatch");
 
 public:
     // Address: 0x0250C1A0
     InputMgr();
 
-    Controller& getController(s32 player_no)
+    PlayerController& getPlayerController(s32 player_no)
     {
-        return mControllers[player_no];
+        return mPlayerController[player_no];
     }
 
-    const Controller& getController(s32 player_no) const
+    const PlayerController& getPlayerController(s32 player_no) const
     {
-        return mControllers[player_no];
+        return mPlayerController[player_no];
     }
 
     sead::Random& getRandom()
@@ -103,26 +92,26 @@ public:
     }
 
 protected:
-    Controller      mControllers[4];
-    u32             _4e0[4];
-    u32             _4f0;
-    u32             _4f4[4];
-    u32             _504[4];
-    u32             _514;
-    bool            _518;
-    u8              _519[3];
-    u32             _51c[4];
-    sead::Random    mRandom;
-    bool            mControllersRegistered;
-    u16             mBgmTempo;
-    u8              mBgmBeatTrg;
-    u8              mBgmAccentSign;
-    u8              mBgmAccentSignCredit;
-    u32             _544[(0x56C - 0x544) / sizeof(u32)];
-    u8              mControllerConnectionInfo;
-    bool            mIsAreaSceneSwitch;
-    u32             _570[(0x57C - 0x570) / sizeof(u32)];
+    PlayerController    mPlayerController[4];
+    u32                 _4e0[4];
+    u32                 _4f0;
+    u32                 _4f4[4];
+    u32                 _504[4];
+    u32                 _514;
+    bool                _518;
+    u8                  _519[3];
+    u32                 _51c[4];
+    sead::Random        mRandom;
+    bool                mPlayerControllerRegistered;
+    u16                 mBgmTempo;
+    u8                  mBgmBeatTrg;
+    u8                  mBgmAccentSign;
+    u8                  mBgmAccentSignCredit;
+    u32                 _544[(0x56C - 0x544) / sizeof(u32)];
+    u8                  mControllerConnectionInfo;
+    bool                mIsAreaSceneSwitch;
+    u32                 _570[(0x57C - 0x570) / sizeof(u32)];
 };
 static_assert(sizeof(InputMgr) == 0x57C, "InputMgr size mismatch");
 
-#define GAME_RANDOM (InputMgr::instance()->getRandom())
+#define GAME_RANDOM() (InputMgr::instance()->getRandom())

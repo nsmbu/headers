@@ -14,7 +14,7 @@ public:
     // Address: 0x0295BDDC
     void update();
 
-private:
+protected:
     u32             mDirection; // 0 = U, 1 = D, 2 = L, 3 = R
     s32             mPlayerNo;
     sead::BitFlag32 mPadHold;

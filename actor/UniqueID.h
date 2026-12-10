@@ -126,7 +126,7 @@ public:
         return lhs.mValue != rhs.mValue;
     }
 
-private:
+protected:
     u32 mValue; ///< The raw 32-bit packed value containing both the array index and create index.
 };
 static_assert(sizeof(UniqueID) == 0x4, "UniqueID size mismatch");

@@ -31,7 +31,7 @@ public:
         s8                      player_no;
         s8                      player_type;
         u8                      _13;
-        ActorBgCollisionCheck*  collision_check;
+        BgCollision*            collision_check;
     };
     static_assert(sizeof(BlockBreakCheckInfo) == 0x18, "BlockBreakCheckInfo size mismatch");
 
@@ -96,7 +96,7 @@ public:
         };
         s8                      player_no;
         s8                      player_type;
-        ActorBgCollisionCheck*  collision_check;
+        BgCollision*  collision_check;
     };
     static_assert(sizeof(BlockCreateInfo) == 0x14, "BlockCreateInfo size mismatch");
 
@@ -164,14 +164,14 @@ public:
     // Address: 0x0270D420
     void setObjBlockInfo(sead::Vector3f& pos, ActorBlockBase::ObjBlockInfo block_info, u32 area_no);
     // Address: 0x0270B6E0
-    ActorBlockBase::Type blockPanelTypeNoChenge(u16 unit);
+    ActorBlockBase::PanelType blockPanelTypeNoChenge(u16 unit);
 
     // Address: 0x0270C3B4
     bool setblockBreakEffect(sead::Vector3f& pos);
     // Address: 0x0270D130
     void chikuwaCreateSet(const sead::Vector2f& pos);
     // Address: 0x0270D24C
-    u32 chengeItemFromCoin(u32, BlockCoinBase::Content content); // TODO: Rename BlockCoinBase::Content to BlockInItem
+    u32 chengeItemFromCoin(u32, BlockInItem item);
     // Address: 0x0270B89C
     void createTouchBlockBreakCoin(sead::Vector3f& pos);
     // Address: 0x0270BB28

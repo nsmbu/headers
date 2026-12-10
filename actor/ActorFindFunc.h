@@ -26,7 +26,7 @@ public:
     // Address: 0x02008A54
     virtual bool operator()(const ActorBase& actor);
 
-private:
+protected:
     s32 mProfID;
 };
 static_assert(sizeof(ActorProfileFindFunc) == 8, "ActorProfileFindFunc size mismatch");
@@ -50,7 +50,7 @@ public:
     // Address: 0x02008A94
     virtual bool operator()(const ActorBase& actor);
 
-private:
+protected:
     u32 mCreateIndex;
 };
 static_assert(sizeof(ActorCreateIndexFindFunc) == 8, "ActorCreateIndexFindFunc size mismatch");

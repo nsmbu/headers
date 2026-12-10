@@ -31,7 +31,7 @@ public:
     // Address: 0x02971C10
     void setModelRenderPass(s32 idx_opa, s32 idx_xlu) override;
     // Address: 0x02971C2C
-    void setModelG3dRenderFlag(u32 flag) override;
+    void setModelG3DRenderFlag(u32 flag) override;
 
     f32 getBaseScale() override
     {
@@ -59,13 +59,13 @@ public:
     // Address: 0x02971FE8
     void setTexAnmType(TexAnmType type) override;
 
-    bool setPersonalAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id, bool body) override
+    bool setPersonalAnm(ModelRes** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id, bool body) override
     {
         return false;
     }
 
     // Address: 0x02971FEC
-    bool setPersonalRideAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id) override;
+    bool setPersonalRideAnm(ModelRes** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id) override;
 
     f32 getAimMotionShareScale() override
     {
@@ -80,9 +80,9 @@ public:
     // Address: 0x029720E4
     void setAnm(s32 anm_id, f32 rate, f32 blend_duration = 0.0f, f32 frame = 0.0f) override;
     // Address: 0x029724C4
-    void setFootAnmImpl(const ModelResource* anm_res, const sead::SafeString& anm_name, FrameCtrl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) override;
+    void setFootAnmImpl(const ModelRes* anm_res, const sead::SafeString& anm_name, FrameControl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) override;
     // Address: 0x029725A0
-    void setBodyAnmImpl(const ModelResource* anm_res, const sead::SafeString& anm_name, FrameCtrl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) override;
+    void setBodyAnmImpl(const ModelRes* anm_res, const sead::SafeString& anm_name, FrameControl::PlayMode mode, f32 rate, f32 frame, f32 blend_duration) override;
 
     void releaseBodyAnm(f32 blend_duration) override
     {
@@ -124,7 +124,7 @@ public:
     void setJointMap() override;
 
 protected:
-    ModelResource*                          mShadowAnmRes;
+    ModelRes*                          mShadowAnmRes;
     sead::SafeArray<f32, cMaterialMaxNum>   mTevColor0Alpha;
     s32                                     _22C;
     f32                                     _230;

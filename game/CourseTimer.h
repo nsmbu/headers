@@ -3,6 +3,16 @@
 #include <heap/seadDisposer.h>
 #include <prim/seadBitFlag.h>
 
+/*
+CourseTimer::execute()
+CourseTimer::updateHurryState_()
+CourseTimer::getMaxTimerU32() const
+CourseTimer::subTimer(unsigned short)
+CourseTimer::getSpendTimeU32() const
+CourseTimer::getSpendTimeAsSecondF32() const
+CourseTimer::getSpendTimeAsCountF32() const
+*/
+
 class CourseTimer
 {
     // createInstance()                             Address: 0x024C12C4
@@ -14,6 +24,9 @@ class CourseTimer
     SEAD_SINGLETON_DISPOSER(CourseTimer)
 
 public:
+    // Address: 0x024C1248
+    CourseTimer();
+
     void onStopTimer(s32 player_no)
     {
         mStopTimerInfo.setBit(player_no);
@@ -30,18 +43,10 @@ public:
     }
     
     // Address: 0x024C14C0
-    void addTimeLimitSeconds(u32 seconds);
+    void addTimer(u16 seconds);
     
     // Address: 0x024C134C
-    void setTimer(u32 seconds);
-    
-    // Address: 0x024C1344
-    static u32 toUnits(u32 seconds);
-
-    static u32 fromUnits(u32 units)
-    {
-        return units >> 0xC;
-    }
+    void courseIn(u16 seconds);
 
     u32 getTime() const
     {
@@ -49,11 +54,25 @@ public:
     }
 
     /**
+     * @brief Returns the timer in seconds.
+     * @par Address: 0x024C1384
+     */
+    u32 getTimerU32() const;
+
+    /**
      * @brief The value which the bonus time animation is loaded with and will add to the clock when it's done.
      */
     void setBonusTime(u16 time)
     {
         mBonusTime = time;
+    }
+
+    // Address: 0x024C1344
+    static u32 toUnits(u32 seconds);
+
+    static u32 fromUnits(u32 units)
+    {
+        return units >> 0xC;
     }
 
 protected:

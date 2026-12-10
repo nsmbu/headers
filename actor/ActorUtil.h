@@ -16,9 +16,9 @@ protected:
 
 public:
     // Address: 0x0200C7E4
-    static DirType getTrgToSrcDir(const Actor& src, const Actor& trg);
+    static Dir getTrgToSrcDir(const Actor& src, const Actor& trg);
     // Address: 0x0200C800
-    static DirType getSrcToTrgDir(const Actor& src, const Actor& trg);
+    static Dir getSrcToTrgDir(const Actor& src, const Actor& trg);
 
     // Address: 0x0200C81C
     static void createBlockOutIvy(const sead::Vector3f& pos);

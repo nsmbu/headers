@@ -2,6 +2,7 @@
 
 #include <audio/cafe/seadAudioPlayerCafe.h>
 
+// vtbl Address: 0x1017C198
 class AudAudioPlayer : public sead::AudioPlayerCafe
 {
 public:

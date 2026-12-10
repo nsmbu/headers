@@ -5,7 +5,12 @@
 #include <math/seadVector.h>
 #include <prim/seadSafeString.h>
 
-#include <effect/EffectID.h>
+#include <effect/EffectLabel.h>
+
+/*
+deleted?
+FragmentMgr::unloadAllFragmentResource()
+*/
 
 // vtbl Address: 0x100B6098
 class FragmentMgr
@@ -19,28 +24,41 @@ class FragmentMgr
     SEAD_SINGLETON_DISPOSER(FragmentMgr)
 
 public:
+    // Address: 0x024B0EFC
+    FragmentMgr();
+    // Address: 0x024B103C
+    virtual ~FragmentMgr() { }
+
+    // Address: 0x024B1050
+    void prepare(sead::Heap* heap);
+    // Address: 0x024B10B0
+    void execute();
+    // Address: 0x024B1210
+    void draw();
+
+    // Address: 0x024B18FC
+    void loadFragmentResource(sead::SafeString resource, sead::Heap* heap);
+    // Address: 0x024B19B4
+    void loadAllFragmentResource(sead::Heap* heap);
+
     // Address: 0x024B12EC
     void createBlockFragment(const sead::Vector3f& pos, u32, s8 player_no = -1);
     // Address: 0x024B13C8
-    void createIceFragment(const sead::Vector3f& pos, u32, const sead::Vector3f& scale = sead::Vector3f::ones, const sead::Vector3f& = sead::Vector3f::zero);
+    void createSingleIceFragment(const sead::Vector3f& pos, u32, const sead::Vector3f& scale = sead::Vector3f::ones, const sead::Vector3f& = sead::Vector3f::zero);
     // Address: 0x024B14AC
     void createIceFragment(const sead::Vector3f& pos, u32, const sead::Vector3f& scale = sead::Vector3f::ones);
     // Address: 0x024B15AC
-    void createWaterSplash(const sead::Vector3f& pos, u8 layer, EffectID effect_id);
+    void createWaterSplash(const sead::Vector3f& pos, s32 layer, EffectLabel effect_id);
     // Address: 0x024B1688
     void createIcicleDew(const sead::Vector3f& pos);
     // Address: 0x024B1828
-    void createChainFragment(const sead::Vector3f& pos, s8);
+    void createChainFragment(const sead::Vector3f& pos, u32);
     // Address: 0x024B1754
-    void createBigBlockFragment(const sead::Vector3f& pos, s8);
-
-public:
-    // Address: 0x024B10B0
-    void update();
+    void createBigblockFragment(const sead::Vector3f& pos, u32);
 
 protected:
     // Address: 0x024B12A8
-    sead::FrameHeap* createHeap_(const sead::SafeString& name);
+    sead::FrameHeap* tryCreateNewFragment_(const sead::SafeString& name);
 
 protected:
     // sead lists...

@@ -1,15 +1,15 @@
 #pragma once
 
-#include <graphics/ProcLayerBase.h>
+#include <graphics/PerfLayer.h>
 
-class RenderObjRenderMgr;
+class RenderObjScene;
 
 // vtbl Address: 0x100BDCE8
-class RenderObjLayerBase : public ProcLayerBase
+class RenderObjLayerBase : public PerfLayer
 {
     // getRuntimeTypeInfoStatic()::typeInfo initialization guard variable   Address: 0x101E9E60
     // getRuntimeTypeInfoStatic()::typeInfo                                 Address: 0x101EA074
-    SEAD_RTTI_OVERRIDE(RenderObjLayerBase, ProcLayerBase)
+    SEAD_RTTI_OVERRIDE(RenderObjLayerBase, PerfLayer)
 
 public:
     // Address: 0x024FC968
@@ -19,26 +19,25 @@ public:
 
     s32 getViewIndex() const { return mViewIndex; }
 
-    virtual void setPolygonOffset(s32 polygon_offset) const
+    // Address: 0x024FD008
+    virtual void setPolygonOffset(/* agl::DrawContext*, */ s32 polygon_offset) const
     {
     }
 
-    RenderObjRenderMgr* getRenderMgr() const
+    RenderObjScene* getRenderMgr() const
     {
         return mRenderMgr;
     }
 
     // Address: 0x024FCA24
-    void setRenderMgr(RenderObjRenderMgr* render_mgr);
-
-    // ...
+    void bindRenderObjScene(RenderObjScene* render_scene);
 
 protected:
-    RenderObjRenderMgr* mRenderMgr;
+    RenderObjScene* mRenderMgr;
     s32                 mViewIndex;
     void*               _428;
 };
-static_assert(sizeof(RenderObjLayerBase) == 0x42C);
+static_assert(sizeof(RenderObjLayerBase) == 0x42C, "RenderObjLayerBase size mismatch");
 
 // vtbl Address: 0x100BDD50
 class RenderObjLayer : public RenderObjLayerBase
@@ -62,21 +61,28 @@ public:
     // Address: 0x024FCB18
     ~RenderObjLayer() override;
 
+    // Address: 0x024FD00C
     u32 getRenderStepNum() const override { return cRenderStep_Num; }
     // Address: 0x024FCB6C
     sead::SafeString getRenderStepName(s32 idx) const override;
 
     // Address: 0x024FCBCC
-    void initialize(sead::Heap* heap) override;
+    void initializeImpl(sead::Heap* heap) override;
 
+    // Address: 0x024FD014
     bool isRenderStepGPUCalc(s32 idx) override { return idx == cRenderStep_UpdateGPUBuffer; }
 
-    // Address: 0x024FCCD0
-    void setPolygonOffset(s32 polygon_offset) const override;
+    // Address: 0x024FCE18
+    void setPolygonOffset(/* agl::DrawContext* */ s32 polygon_offset) const override;
+
+    // Address: Deleted
+    void genMessage(sead::hostio::Context*);
 
 protected:
     // Address: 0x024FCCEC
-    void render_(const agl::lyr::RenderInfo& render_info) const;
+    void draw_(const agl::lyr::RenderInfo& render_info) const;
+    // Address: 0x024FCCD0
+    void resetPolygonOffset_(/* agl::DrawContext* */) const;
 
 protected:
     sead::Matrix44f mDepthShadowMtx;
@@ -84,4 +90,4 @@ protected:
     f32             mPolygonOffsetFactor;
     f32             mPolygonOffsetUnits;
 };
-static_assert(sizeof(RenderObjLayer) == 0x478);
+static_assert(sizeof(RenderObjLayer) == 0x478, "RenderObjLayer size mismatch");

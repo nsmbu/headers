@@ -43,9 +43,9 @@ public:
     // Address: 0x0200D308
     virtual bool isEatEnable();
     // Address: 0x0200D034
-    virtual void* setEatIn(Actor* chibi_yoshi);
+    virtual Actor* setEatIn(Actor* chibi_yoshi);
     // Address: 0x0200D094
-    virtual void* eatMove(Actor* chibi_yoshi);
+    virtual Actor* eatMove(Actor* chibi_yoshi);
     // Address: 0x0200D310
     virtual void setEatMouth(Actor* chibi_yoshi);
     // Address: 0x0200D314

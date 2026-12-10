@@ -1,10 +1,27 @@
 #pragma once
 
 #include <enemy/KuriboBase.h>
-#include <graphics/JointBlendModel.h>
+#include <graphics/InterpolateAnimModel.h>
 #include <graphics/SkeletalAnimation.h>
 
-class BalloonHangActor;
+class BalloonHangingActor;
+
+/*
+Kuribo::bgLineCheck()
+
+Kuribo::checkDropBg_()
+
+Kuribo::initializeState_Jump()
+Kuribo::finalizeState_Jump()
+Kuribo::executeState_Jump()
+
+Kuribo::cKuriboFoot
+Kuribo::cKuriboHead
+Kuribo::cKuriboWall
+Kuribo::cWalkSpeed
+Kuribo::cSpeedXTbl
+Kuribo::cAppearFreezeTime
+*/
 
 // vtbl Address: 0x10090E2C
 class Kuribo : public KuriboBase
@@ -39,22 +56,23 @@ public:
 public:
     // Address: 0x023D60C8
     Kuribo(const ActorCreateParameter& param);
+    // Address: 0x023DADB4
+    ~Kuribo() override { }
 
     // Address: 0x023D66F0
     void initialize() override;
     // Address: 0x023D6F18
-    void calcModel() override;
+    void kuriboLastExecute() override;
     // Address: 0x023D6F64
     void drawModel() override;
 
-protected:
     // Address: 0x023D6F74
-    Result doDelete() override;
+    Result destroy() override;
 
 public:
     void beginFunsui() override
     {
-        mBlendModel->getCurSklAnim()->getFrameCtrl().setRate(3.0f);
+        mBlendModel->getCurSklAnim()->getFrameControl().setRate(3.0f);
         mPreFunsuiSpeedX = mSpeed.x;
         mSpeed.set(0.0f, 0.0f, 0.0f);
         mIsFunsui = true;
@@ -62,7 +80,7 @@ public:
 
     void endFunsui(f32 speed_y) override
     {
-        mBlendModel->getCurSklAnim()->getFrameCtrl().setRate(2.0f);
+        mBlendModel->getCurSklAnim()->getFrameControl().setRate(2.0f);
         mSpeed.x = mPreFunsuiSpeedX;
         mIsFunsui = false;
     }
@@ -73,7 +91,7 @@ public:
     }
 
     // Address: 0x023D6FDC
-    void setTurnByEnemyHit(Actor* actor_self, Actor* actor_other) override;
+    void setTurnByEnemyHit(Actor* self, Actor* other) override;
 
     // Address: 0x023D7310
     void setWalkSpeed() override;
@@ -82,18 +100,18 @@ public:
     void setFrozenAnm();
 
     // Address: 0x023D7798
-    bool checkGroundKakiboTurn();
+    bool checkGroundRedTurn();
 
     // Address: 0x023D7A00
     void down();
 
     // Address: 0x023D7B58
-    void vsEnemyHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsEnHitCheck(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x023D7BD8
-    bool hitCallback_HipAttk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackHipAttk(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023D7C80
-    bool hitCallback_Spin(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackSpin(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x023D7D18
     bool createIceActor() override;
@@ -102,131 +120,134 @@ public:
     {
     }
 
-    void returnAnm_Ice() override
+    void returnAnmIce() override
     {
     }
 
     // Address: 0x023D7DAC
-    void returnState_Ice() override;
+    void returnStateIce() override;
 
     // Address: 0x023D806C
-    void balloonCollCheck(ActorCollisionCheck* cc_other) override;
+    void cutBalloon(Collision* cc_other) override;
 
-    bool disallowDrcTouchOnGround() override
+    bool isBalloonState() const override
     {
-        return isState(StateID_BalloonHang);
+        return isState(StateID_BalloonWait);
     }
 
-    bool vf54C() override
+    bool isBornSplit() const override
     {
         return mKuriboType == 4 || mKuriboType == 5;
     }
 
-    bool vf554() override
+    bool isOldStateJump() const override
     {
-        return isOldState(StateID_Touch);
+        return isOldState(StateID_Jump);
     }
 
-    bool isWakidashi() const override
+    bool isWakidashi_() const override
     {
-        return isState(StateID_Auto_Walk) ||
+        return isState(StateID_AutoWalk) ||
                isState(StateID_Down);
     }
 
     // Address: 0x023D8170
-    void onDrcTouch() override;
+    void actorDrcTouch_() override;
     // Address: 0x023D82B0
-    void resetCcDrcTouch() override;
+    void adjustDrcCcSize_() override;
     // Address: 0x023D82DC
-    void calcDrcTouch() override;
+    void doTouchAction_() override;
 
-    void setWalkState() override
+    void changeWalkState_() override
     {
         if (!mIsKakibo)
             changeState(StateID_Walk);
         else
-            changeState(StateID_KakiboWalk);
+            changeState(StateID_RedWalk);
     }
 
+    // Address: 0x023D6580
+    void createModel();
+
 public:
-    // StateID_KakiboWalk           Address: 0x10204644
-    // initializeState_KakiboWalk   Address: 0x023D839C
-    // executeState_KakiboWalk      Address: 0x023D8428
-    // finalizeState_KakiboWalk     Address: 0x023DAD90
-    DECLARE_STATE_ID(Kuribo, KakiboWalk)
-    // StateID_KakiboTurn           Address: 0x10204664
-    // initializeState_KakiboTurn   Address: 0x023D86BC
-    // executeState_KakiboTurn      Address: 0x023D86D8
-    // finalizeState_KakiboTurn     Address: 0x023DAD94
-    DECLARE_STATE_ID(Kuribo, KakiboTurn)
+    // StateID_RedWalk              Address: 0x10204644
+    // initializeState_RedWalk      Address: 0x023D839C
+    // executeState_RedWalk         Address: 0x023D8428
+    // finalizeState_RedWalk        Address: 0x023DAD90
+    DECLARE_STATE_ID(Kuribo, RedWalk)
+    // StateID_RedTurn              Address: 0x10204664
+    // initializeState_RedTurn      Address: 0x023D86BC
+    // executeState_RedTurn         Address: 0x023D86D8
+    // finalizeState_RedTurn        Address: 0x023DAD94
+    DECLARE_STATE_ID(Kuribo, RedTurn)
 
-    // StateID_Touch            Address: 0x102047D4
-    // initializeState_Touch    Address: 0x023D88C4
-    // executeState_Touch       Address: 0x023D8910
-    // finalizeState_Touch      Address: 0x023DAD98
-    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Kuribo, Touch)
+    // StateID_Jump                 Address: 0x102047D4
+    // initializeState_Jump         Address: 0x023D88C4
+    // executeState_Jump            Address: 0x023D8910
+    // finalizeState_Jump           Address: 0x023DAD98
+    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Kuribo, Jump)
 
-    // StateID_Down         Address: 0x10204684
-    // initializeState_Down Address: 0x023D8914
-    // executeState_Down    Address: 0x023D8948
-    // finalizeState_Down   Address: 0x023DAD9C
+    // StateID_Down                 Address: 0x10204684
+    // initializeState_Down         Address: 0x023D8914
+    // executeState_Down            Address: 0x023D8948
+    // finalizeState_Down           Address: 0x023DAD9C
     DECLARE_STATE_ID(Kuribo, Down)
-    // StateID_Auto_Walk            Address: 0x102046A4
-    // initializeState_Auto_Walk    Address: 0x023D89B0
-    // executeState_Auto_Walk       Address: 0x023D8B14
-    // finalizeState_Auto_Walk      Address: 0x023DADA0
-    DECLARE_STATE_ID(Kuribo, Auto_Walk)
-    // StateID_Dokan_Down           Address: 0x102046C4
-    // initializeState_Dokan_Down   Address: 0x023D8D84
-    // executeState_Dokan_Down      Address: 0x023D8DD0
-    // finalizeState_Dokan_Down     Address: 0x023DADA4
-    DECLARE_STATE_ID(Kuribo, Dokan_Down)
+    // StateID_AutoWalk             Address: 0x102046A4
+    // initializeState_AutoWalk     Address: 0x023D89B0
+    // executeState_AutoWalk        Address: 0x023D8B14
+    // finalizeState_AutoWalk       Address: 0x023DADA0
+    DECLARE_STATE_ID(Kuribo, AutoWalk)
+    // StateID_Doka_Down            Address: 0x102046C4
+    // initializeState_DokanDown    Address: 0x023D8D84
+    // executeState_DokanDown       Address: 0x023D8DD0
+    // finalizeState_DokanDown      Address: 0x023DADA4
+    DECLARE_STATE_ID(Kuribo, DokanDown)
     // StateID_BlockAppear          Address: 0x102046E4
     // initializeState_BlockAppear  Address: 0x023D8E78
     // executeState_BlockAppear     Address: 0x023D8F0C
     // finalizeState_BlockAppear    Address: 0x023D8F48
     DECLARE_STATE_ID(Kuribo, BlockAppear)
-    // StateID_Born_Split1          Address: 0x10204704
-    // initializeState_Born_Split1  Address: 0x023D8FF4
-    // executeState_Born_Split1     Address: 0x023D9488
-    // finalizeState_Born_Split1    Address: 0x023D948C
-    DECLARE_STATE_ID(Kuribo, Born_Split1)
-    // StateID_Born_Split2          Address: 0x10204724
-    // initializeState_Born_Split2  Address: 0x023D9498
-    // executeState_Born_Split2     Address: 0x023D9224
-    // finalizeState_Born_Split2    Address: 0x023D9734
-    DECLARE_STATE_ID(Kuribo, Born_Split2)
-    // StateID_EatOut_Ready         Address: 0x10204744
-    // initializeState_EatOut_Ready Address: 0x023D9740
-    // executeState_EatOut_Ready    Address: 0x023D97D4
-    // finalizeState_EatOut_Ready   Address: 0x023DADA8
-    DECLARE_STATE_ID(Kuribo, EatOut_Ready)
-    // StateID_BalloonHang          Address: 0x10204764
-    // initializeState_BalloonHang  Address: 0x023D98D4
-    // executeState_BalloonHang     Address: 0x023D9970
-    // finalizeState_BalloonHang    Address: 0x023DADAC
-    DECLARE_STATE_ID(Kuribo, BalloonHang)
-    // StateID_KameckIce            Address: 0x10204784
-    // initializeState_KameckIce    Address: 0x023D9A40
-    // executeState_KameckIce       Address: 0x023DADB0
-    // finalizeState_KameckIce      Address: 0x023D9AA0
-    DECLARE_STATE_ID(Kuribo, KameckIce)
+    // StateID_BornSplit1           Address: 0x10204704
+    // initializeState_BornSplit1   Address: 0x023D8FF4
+    // executeState_BornSplit1      Address: 0x023D9488
+    // finalizeState_BornSplit1     Address: 0x023D948C
+    DECLARE_STATE_ID(Kuribo, BornSplit1)
+    // StateID_BornSplit2           Address: 0x10204724
+    // initializeState_BornSplit2   Address: 0x023D9498
+    // executeState_BornSplit2      Address: 0x023D9224
+    // finalizeState_BornSplit2     Address: 0x023D9734
+    DECLARE_STATE_ID(Kuribo, BornSplit2)
+    // StateID_EatOutReady          Address: 0x10204744
+    // initializeState_EatOutReady  Address: 0x023D9740
+    // executeState_EatOutReady     Address: 0x023D97D4
+    // finalizeState_EatOutReady    Address: 0x023DADA8
+    DECLARE_STATE_ID(Kuribo, EatOutReady)
+    // StateID_BalloonWait          Address: 0x10204764
+    // initializeState_BalloonWait  Address: 0x023D98D4
+    // executeState_BalloonWait     Address: 0x023D9970
+    // finalizeState_BalloonWait    Address: 0x023DADAC
+    DECLARE_STATE_ID(Kuribo, BalloonWait)
+    // StateID_KameckIcicle         Address: 0x10204784
+    // initializeState_KameckIcicle Address: 0x023D9A40
+    // executeState_KameckIcicle    Address: 0x023DADB0
+    // finalizeState_KameckIcicle   Address: 0x023D9AA0
+    DECLARE_STATE_ID(Kuribo, KameckIcicle)
 
 protected:
-    // Address: 0x023D6580
-    void createBodyModel_();
-
-    // Address: 0x023D61A4
-    void setKakiboAnm(KakiboAnmID anm_id);
+    /**
+     * @par Address: 0x023D61A4
+     * @param anm_id See @c Kuribo::KakiboAnmID
+     */
+    void setKakiAnim_(KakiboAnmID anm_id);
 
     // Address: 0x023D6634
-    bool checkGroundCreate_();
+    bool checkGround_();
 
     // Address: 0x023D7434
-    bool checkGroundKakibo_(f32 check_dist);
+    bool checkFrontGroundBg_(f32 check_dist);
 
     // Address: 0x023D7584
-    bool checkKakiboTurnSaka_();
+    bool checkTurnAnimStart_();
 
     void calcKakiboHa_()
     {
@@ -239,37 +260,38 @@ protected:
         else
         {
             Angle angle = mKakiboHaAngleZ;
-            angle.chaseRest(0, 0x2222222); // 3 degrees per frame
+            angle.chaseConstant(0, 0x2222222); // 3 degrees per frame
             mKakiboHaAngleZ = angle;
             sead::Mathf::chase(&mKakiboHaScale, 1.0f, 0.02f);
         }
     }
 
 protected:
-    ActorBgCollisionCheck::Sensor   mBcSensorFootDown;
+    /**
+    * @brief 0.5f, -0.5f
+    * @par Address: 0x102047A4
+    */
+    static const f32 cWalkSpeed[cDir_NumX];
+
+    static f32 getWalkSpeed()
+    {
+        return 0.5f;
+    }
+
+protected:
+    BgCollisionData                 mBgCollisionFoot;
     u8                              mKuriboType;
     u8                              mKakiboAnm;
     u8                              _1a96;
     u8                              _1a97;
-    bool                            mIsKakiboWalk1;
+    bool                            mIsRedWalk1;
     sead::Vector3f                  mWakiTargetPos;
     WakiDir                         mWakiDir;
     s32                             mKakiboBgmHoldTimer;
     bool                            mIsFunsui;
     f32                             mPreFunsuiSpeedX;
     f32                             mGroundDistance;    // When Kuribo is set to spawn on ground
-    BalloonHangActor*               mpBalloon;
-    UniqueID                   mBalloonID;
-
-    /**
-     * @brief 0.5f, -0.5f
-     * @par Address: 0x102047A4
-     */
-    static const f32 cWalkSpeed[cDirType_NumX];
-
-    static f32 getWalkSpeed()
-    {
-        return 0.5f;
-    }
+    BalloonHangingActor*            mBalloon;
+    UniqueID                        mBalloonID;
 };
-static_assert(sizeof(Kuribo) == 0x1AC8);
+static_assert(sizeof(Kuribo) == 0x1AC8, "Kuribo size mismatch");

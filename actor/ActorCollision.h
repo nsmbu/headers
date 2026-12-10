@@ -1,8 +1,8 @@
 #pragma once
 
 #include <actor/Actor.h>
-#include <collision/ActorBgCollisionObjCheck.h>
-#include <collision/BgCollisionCheckParam.h>
+#include <collision/BgCollisionNormal.h>
+#include <collision/LineCross.h>
 
 // vtbl Address: 0x1000084C
 class ActorCollision : public Actor
@@ -109,7 +109,7 @@ public:
         mSpeed.y = speed;
     }
 
-    const ActorBgCollisionCheck* getBcConstPtr() const override
+    const BgCollision* getBcConstPtr() const override
     {
         return &mBgCheckObj;
     }
@@ -120,14 +120,14 @@ protected:
      * @details Returns @c false by default.
      * @par Address: 0x02004008
      */
-    virtual bool isReactQuake();
+    virtual bool isReactQuake() const;
     // Address: 0x0200375C
     virtual void reactQuake(QuakeType type);
 
     // Address: 0x02003760
     virtual void setDeathInfoSmoke(const Actor* actor);
 
-    virtual bool setDrcTouchActorDeath(const sead::Vector3f& pos)
+    virtual bool setDrcTouchActorDeath(const sead::Vector2f& pos)
     {
         return false;
     }
@@ -164,16 +164,24 @@ protected:
 
     // Address: 0x020037F4
     BgCheckFlag actorBgNormalCheck();
-    // Address: 0x02003764
-    bool actorBgNormalCheckFoot() const;   // Must call checkBg() of mBgCheckObj before calling this, or just use bgCheck_()
-    // Address: 0x02003770
-    bool actorBgNormalCheckWall() const;   // ^^^
+
+    /**
+     * @brief Must call checkBg() of mBgCheckObj before calling this, or just use bgCheck_()
+     * @par Address: 0x02003764
+     */
+    bool actorBgNormalCheckFoot() const;
+    
+    /**
+     * @brief Must call checkBg() of mBgCheckObj before calling this, or just use bgCheck_()
+     * @par Address: 0x02003770
+     */
+    bool actorBgNormalCheckWall() const;
 
     // Address: 0x02003878
-    void resetObjBgPos(BgCollision& bg_collision);
+    void resetObjBgPos(ObjBgBase& bg_collision);
 
     // Address: 0x020038D8
-    bool checkRideActor(const BgCollision& bg_collision) const;
+    bool checkRideActor(const ObjBgBase& bg_collision) const;
 
     // Address: 0x020039AC
     void calcSpeedY_();
@@ -195,28 +203,28 @@ protected:
     bool checkPressBg_();
 
     // Address: 0x02003E58
-    void landFoot(f32 y_check_distance, const ActorBgCollisionCheck::Sensor* foot_sensor);
+    void landFoot(f32 y_check_distance, const BgCollisionData* foot_collision);
     // Address: 0x02003EA0
-    void landFootSimple(f32 y_check_distance, const ActorBgCollisionCheck::Sensor* foot_sensor, bool extended, bool force);
+    void landFootSimple(f32 y_check_distance, const BgCollisionData* foot_collision, bool extended, bool force);
 
     // Address: 0x02003EA4
     void registerAlphaCheckAreaHUD();
 
     bool checkForSuitableGround_(const sead::Vector2f& offset) const
     {
-        BgCollisionCheckParam param = { 0 };
+        LineCross::Parameter param = { 0 };
         param.layer = mLayer;
         param.collision_mask = mCollisionMask;
 
-        BasicBgCollisionCheck tile_check(param);
+        LineCross tile_check(param);
 
         const sead::Vector2f& a = getPos2D();
         sead::Vector2f b(a + offset);
 
-        return tile_check.checkArea(nullptr, a, b, 1 << cDirType_Down);
+        return tile_check.crossAllBg(nullptr, a, b, 1 << cDir_Down);
     }
 
-private:
+protected:
     // Address: 0x0200339C
     void calcWaterCheck();
 
@@ -235,11 +243,11 @@ private:
     bool checkLiftFoot() const;
 
     // Address: 0x02003D14
-    void landFoot_(f32 y_check_distance, const ActorBgCollisionCheck::Sensor* foot_sensor, bool extended, bool force);
+    void landFoot_(f32 y_check_distance, const BgCollisionData* foot_collision, bool extended, bool force);
 
 protected:
   //u32                         _27c[4 / sizeof(u32)];  // Alignment???
-    ActorBgCollisionObjCheck    mBgCheckObj;
+    BgCollisionNormal    mBgCheckObj;
     f32                         mJumpSpeedF;
     f32                         mJumpAccelF;
     sead::Vector3f*             mWaterCheckPos;

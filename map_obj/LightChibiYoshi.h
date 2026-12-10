@@ -15,7 +15,7 @@ public:
     // Address: 0x027FD5C0
     bool setShakeAction(PlayerObject* player); // TODO: virtual (0x33C)
 
-private:
+protected:
     u32 _1f48[(0x2138 - 0x1F48) / sizeof(u32)];
 };
 static_assert(sizeof(LightChibiYoshi) == 0x2138);

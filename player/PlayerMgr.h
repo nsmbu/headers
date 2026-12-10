@@ -15,7 +15,7 @@
 #include <math/seadVector.h>
 #include <prim/seadBitFlag.h>
 
-class FieldGameData;
+class GameInfo;
 class PlayerBase;
 class PlayerObject;
 class Yoshi;
@@ -152,7 +152,7 @@ public:
 
     s32 getEntryNum();
 
-    FieldGameData* getGameData();
+    GameInfo* getGameData();
 
     bool isEnableStopOutDokanOther(s32 player_no);
 
@@ -167,7 +167,7 @@ public:
     // Address: 0x02918144
     s32 getYoshiNum();
 
-private:
+protected:
     PlayerHIO_General       mPlayerHIO_General;
     PlayerHIO_Speed         mPlayerHIO_Speed;
     PlayerHIO_Air           mPlayerHIO_Air;

@@ -16,7 +16,7 @@ public:
     // Address: 0x0272A30C
     bool setBreak(Actor* actor = nullptr);
 
-private:
+protected:
     u32 _27c[(0x3B4 - 0x27C) / sizeof(u32)];
 };
 static_assert(sizeof(ChibiYoshiAwa) == 0x3B4, "ChibiYoshiAwa size mismatch");

@@ -19,5 +19,11 @@ protected:
     // Address: 0x026B5198
     Result create() override;
 
+public:
+    // Address: 0x026B5520
+    void checkInWater() override;
+    // Address: 0x026B5564
+    u32 checkParentLost() override;
+    
 };
 static_assert(sizeof(ActorBlockRenga) == 0x1CD0, "ActorBlockRenga size mismatch");

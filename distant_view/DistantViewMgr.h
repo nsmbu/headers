@@ -1,7 +1,8 @@
 #pragma once
 
-#include <distant_view/DVEnvTagMgr.h>
-#include <graphics/CullViewFrustum.h>
+#include <distant_view/DistantViewTagFactory.h>
+#include <graphics/CustomFrustum.h>
+#include <host_io/IHioNode.h>
 
 #include <common/aglTextureData.h>
 #include <gfx/seadCamera.h>
@@ -13,18 +14,17 @@
 #include <math/seadVector.h>
 #include <postfx/aglDepthOfField.h>
 
-class AnimModel;
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
 
 //class DistantViewCreditActorMgr;
 class DistantViewEffectMgr;
-class DistantViewFFLMgr;
-class DVCameraParam;
+class DistantViewMiiMgr;
+class DistantViewParameters;
 
-class ShaderParamAnimation;
-class SkeletalAnimation;
-class TexturePatternAnimation;
+class FrameControl;
 
-class DistantViewMgr
+class DistantViewMgr : public IHioNode
 {
     // createInstance()                             Address: 0x022A76E0
     // deleteInstance()                             Address: Deleted
@@ -38,53 +38,53 @@ public:
     // Address: 0x022A72E8
     DistantViewMgr();
 
-private:
+protected:
     // Address: 0x022A7760
-    void calcView_();
+    void calcCamera_();
     // Address: 0x022A7AC0
     void calcModelMtx_();
 
     // Address: 0x022A7B10
-    void drawParticle_(const agl::lyr::RenderInfo& render_info) const;
+    void drawEffect_(const agl::lyr::RenderInfo& render_info) const;
     // Address: 0x022A7B24
-    void applyDepthOfField_(const agl::lyr::RenderInfo& render_info) const;
+    void drawPostFx_(const agl::lyr::RenderInfo& render_info) const;
 
 public:
     // Address: 0x022A7C00
     void initialize(u8 course_file, u8 area, const sead::BoundBox2f& area_bound);
 
     // Address: 0x022A8E2C
-    void resetAnim();
+    void resetAnmFrame();
 
     // Address: 0x022A8EF8
-    SkeletalAnimation* getSklAnim() const;
+    FrameControl* getSkeletalAnmFrameControlPtr() const;
     // Address: Deleted
-    TexturePatternAnimation* getTexAnim() const;
+    FrameControl* getTexturePatternAnmFrameControlPtr() const;
     // Address: Deleted
-    ShaderParamAnimation* getShuTexSrtAnim() const;
+    FrameControl* getShaderParamAnmFrameControlPtr() const;
     // Address: 0x022A8F08
-    ShaderParamAnimation* getShuColorAnim() const;
+    FrameControl* getColorAnmFrameControlPtr() const;
 
     // Address: 0x022A8F28
-    void pushBackDrawMethod();
+    void areaIn();
 
     // Address: 0x022A9070
-    void update();
+    void calc();
     // Address: 0x022A9334
     void draw(agl::lyr::Layer* layer) const;
 
     // Address: 0x022A93A8
-    void performMiiCheer(bool);
+    void startClap(bool);
 
     // Address: 0x022A93C4
-    void worldPosToScreenPos(sead::Vector3f* out_screen_pos, const sead::Vector3f& in_world_pos) const;
+    void convertToScreenPos(sead::Vector3f* out_screen_pos, const sead::Vector3f& in_world_pos) const;
     // Address: 0x022A9414
-    void worldPosToBgScrollPos(sead::Vector3f* out_pos, const sead::Vector3f& in_world_pos) const;
+    void convertToOrthoPos(sead::Vector3f* out_pos, const sead::Vector3f& in_world_pos) const;
 
     // Address: 0x022A9488
-    s32 searchBoneIndex(const sead::SafeString& name) const;
+    s32 getNodeIndex(const sead::SafeString& name) const;
     // Address: 0x022A94B8
-    void getBoneWorldMatrix(s32 index, sead::Matrix34f* mtx) const;
+    void getNodeWorldMatrix(s32 index, sead::Matrix34f* mtx) const;
 
 public:
     AnimModel* getModel() const
@@ -92,7 +92,7 @@ public:
         return mAnimModel;
     }
 
-private:
+protected:
     f32                         mNear;
     f32                         mFar;
     f32                         mFovyDeg;
@@ -103,12 +103,12 @@ private:
     sead::Vector3f              mCameraAtOffset;
     sead::LookAtCamera          mCamera;
     sead::PerspectiveProjection mProjection;
-    CullViewFrustum             mCull;
+    CustomFrustum             mCull;
     AnimModel*                  mAnimModel;
-    DVEnvTagMgr                 mEnvTagMgr;
-    DVCameraParam*              mCameraParam;
+    DistantViewTagFactory                 mEnvTagMgr;
+    DistantViewParameters*              mCameraParam;
     DistantViewEffectMgr*       mEffectMgr;
-    DistantViewFFLMgr*          mFFLMgr;
+    DistantViewMiiMgr*          mMiiMgr;
     sead::Vector3f              mBgPos; // Position relative to the Bg / level camera
     f32                         mAreaMinY;
     agl::pfx::DepthOfField      mDof;
@@ -122,4 +122,4 @@ private:
     u8                          mFlickerCounter;
     sead::Vector2f              mFlickerOffset;
 };
-static_assert(sizeof(DistantViewMgr) == 0x1460);
+static_assert(sizeof(DistantViewMgr) == 0x1460, "DistantViewMgr size mismatch");
