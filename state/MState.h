@@ -20,17 +20,17 @@ public:
 
     void initialize()
     {
-        mID->initializeState(mOwner);
+        mID->initialize(mOwner);
     }
 
     void execute() override
     {
-        mID->executeState(mOwner);
+        mID->execute(mOwner);
     }
 
     void finalize()
     {
-        mID->finalizeState(mOwner);
+        mID->finalize(mOwner);
     }
 
 protected:
