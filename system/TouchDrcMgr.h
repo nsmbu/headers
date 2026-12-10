@@ -4,7 +4,7 @@
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 
-// Cafe only, obviously.
+// Cafe only.
 
 class TouchDrcMgr
 {

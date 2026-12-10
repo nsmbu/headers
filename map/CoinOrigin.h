@@ -1,6 +1,6 @@
 #pragma once
 
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>

@@ -2,7 +2,7 @@
 
 #include <actor/ActorBase.h>
 #include <math/seadBoundBox.h>
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 
 /*
 CourseSelectActor::setDirection_(sead::Vector3<float> const&)

@@ -53,7 +53,7 @@ public:
 
     void open(
         CommonWindow::Type type,
-        SystemController::Id controller_id = SystemController::cId_CafeDRC_SinglePlayer,
+        SystemController::ID controller_id = SystemController::cID_CafeDRC_SinglePlayer,
         CommonWindow::Type msg_text_type = CommonWindow::cDefaultMsgTextType
     )
     {
@@ -141,9 +141,9 @@ protected:
     CommonWindow                mCommonWindow;
     sead::SafeArray<
         SystemControllerWrapper,
-        SystemController::cId_Max
+        SystemController::cID_Max
     >                           mControllers;
-    SystemController::Id           mCurrentControllerId;
+    SystemController::ID        mCurrentControllerId;
     bool                        mIsActive;
 };
 static_assert(sizeof(CommonWindowMgr) == 0x22B8, "CommonWindowMgr size mismatch");

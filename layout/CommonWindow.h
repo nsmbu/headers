@@ -134,7 +134,7 @@ public:
 
     void cursorTriggerDecide()
     {
-        mPaCursor.triggerDecide();
+        mPaCursor.setDecision();
     }
 
     void cursorResetDecideTrig()
@@ -150,7 +150,7 @@ public:
 protected:
     MStateMgr<CommonWindow>                 mStateMgr;
     AnimLayout<2>                           mLayout;
-    PartsButton                                mPaCursor;
+    PartsButton                             mPaCursor;
     sead::SafeArray<nw::lyt::Pane*, 8>      mNPane;
     sead::SafeArray<TextBox*, 23>           mTPane;
     sead::SafeArray<nw::lyt::Parts*, 15>    mPaPane;

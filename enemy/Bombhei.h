@@ -366,7 +366,7 @@ protected:
     BombheiDrcTouchCallBack     mDrcTouchCallback;
     f32                         _1a44;
     ActorState*                 mKoopaJr;
-    Collision                   mCollisionCheck2;
+    Collision                   mCollision2;
     u8                          _1b74;
     u8                          _1b75;
     u32                         mKoopaJrBombId;

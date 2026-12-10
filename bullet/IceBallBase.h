@@ -159,9 +159,9 @@ protected:
     CircleLightMask             mLightMask;
     f32                         mLightRadius;
     Angle3                      mEffectAngle;
-    LevelEffect                   mEffect;
-    LevelDynamicLight                       mLight;
-    Collision         mCollisionCheckDrcTouch;
+    LevelEffect                 mEffect;
+    LevelDynamicLight           mLight;
+    Collision                   mCollisionDrcTouch;
     IceBallDrcTouchCallBack     mDrcTouchCallback;
     u8                          _1a40[4];
 };

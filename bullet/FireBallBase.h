@@ -216,11 +216,11 @@ protected:
     bool                        mIsKill;
     u32                         mKillTimer;
     Angle3                      mEffectAngle;
-    LevelEffect                   mEffect;
-    LevelDynamicLight                       mLight;
-    Collision         mCollisionCheckDrcTouch;
+    LevelEffect                 mEffect;
+    LevelDynamicLight           mLight;
+    Collision                   mCollisionDrcTouch;
     FireBallDrcTouchCallBack    mDrcTouchCallback;
-    BgCollision::AirWaterFaceInfo   mAirWaterFaceInfo;
+    BgCollision::AirWaterFaceInfo mAirWaterFaceInfo;
     u8                          _1a54[4];
 };
 static_assert(sizeof(FireBallBase) == 0x1A58, "FireBallBase size mismatch");

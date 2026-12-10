@@ -49,13 +49,13 @@ protected:
 
     void removeCc() override
     {
-        CollisionMgr::instance()->release(&mCollisionCheck);
+        CollisionMgr::instance()->release(&mCollision);
         CollisionMgr::instance()->release(&mCollisionDrcTouch);
     }
 
     void reviveCc() override
     {
-        CollisionMgr::instance()->entry(&mCollisionCheck);
+        CollisionMgr::instance()->entry(&mCollision);
         CollisionMgr::instance()->entry(&mCollisionDrcTouch);
     }
 

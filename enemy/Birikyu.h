@@ -148,7 +148,7 @@ protected:
     ChibiEatCallback        mChibiYoshiEatData;
     LevelDynamicLight       mLight;
     u8                      _1994; // bool?
-    Collision               mCollisionCheck2;
+    Collision               mCollision2;
     BirikyuDrcTouchCallBack mDrcTouchCallback;
     EnemyBoyonMgr           mBoyonMgr;
     s32                     mTouchTimer;

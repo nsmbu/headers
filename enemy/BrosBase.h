@@ -362,7 +362,7 @@ protected:
     u32                         _2f34;
     u8                          _2f38;
     bool                        _2f39;
-    Collision                   mCollisionCheck2;
+    Collision                   mCollision2;
     BrosBaseDrcTouchCallBack    mDrcTouchCallback;
     EnemyBoyonMgr               mBoyonMgr;
     u8                          _3088;

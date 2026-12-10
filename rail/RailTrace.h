@@ -1,6 +1,7 @@
 #pragma once
 
-#include "utility/Angle.h"
+#include <utility/Angle.h>
+
 #include <math/seadVector.h>
 
 /*

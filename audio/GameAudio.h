@@ -18,14 +18,7 @@
 // GameAudio::setBossInWater(bool)
 // GameAudio::AudioNonPosSndObjctAmb::~AudioNonPosSndObjctAmb()
 // GameAudio::AudioNonPosSndObjctPly::~AudioNonPosSndObjctPly()
-// GameAudio::AudioObjctEmy::~AudioObjctEmy()
-// GameAudio::AudioObjctEmy::startSound(const char*,/*, StartSoundParams* */)
-// GameAudio::AudioObjctEmy::holdSound(const char*,/*, StartSoundParams* */)
-// GameAudio::AudioObjctEmy::startSound(const char*, s16,/*, StartSoundParams* */)
-// GameAudio::AudioObjctEmy::holdSound(const char*, s16,/*, StartSoundParams* */)
-// GameAudio::AudioObjctEmy::startSound(const char*, const sead::Vector2f&,/*, StartSoundParams* */)
-// GameAudio::AudioObjctEmy::holdSound(const char*, const sead::Vector2f&,/*, StartSoundParams* */)
-// GameAudio::startSoundEmy(const char*, const sead::Vector3f&,/*, StartSoundParams* */)
+// GameAudio::startSoundEmy(const char*, const sead::Vector3f&,/*, StartSoundParams* */) //! TODO: inspect these more closely, the subclass inlines might need the pos conv hoisted out
 // GameAudio::AudioObjctCSPly::~AudioObjctCSPly()
 // GameAudio::AudioObjctCSPly::startSound(const char*,/*, StartSoundParams* */)
 // GameAudio::AudioObjctCSPly::holdSound(const char*,/*, StartSoundParams* */)
@@ -221,9 +214,77 @@ public:
         // TODO
     };
 
-    class AudioObjctEmy
+    class AudioObjctEmy : public SndObjctEmy
     {
-        // TODO
+    public:
+        AudioObjctEmy(OBJ_TYPE type = OBJ_TYPE(0), nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN)
+            : SndObjctEmy(type, line_flag)
+        {
+        }
+
+        ~AudioObjctEmy() override { }
+
+        void startSound(const char* label, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            SndObjctEmy::startSound(label, line_flag);
+        }
+
+        void holdSound(const char* label, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            SndObjctEmy::holdSound(label, line_flag);
+        }
+
+        void startSound(const char* label, s16 seq_var, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            SndObjctEmy::startSound(label, seq_var, line_flag);
+        }
+
+        void holdSound(const char* label, s16 seq_var, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            SndObjctEmy::holdSound(label, seq_var, line_flag);
+        }
+
+        void startSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::startSound(label, screen_pos, line_flag);
+        }
+
+        void startSound(const char* label, const sead::Vector3f& pos, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN)
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::startSound(label, screen_pos, line_flag);
+        }
+
+        void holdSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN) override
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::holdSound(label, screen_pos, line_flag);
+        }
+
+        void holdSound(const char* label, const sead::Vector3f& pos, nw::snd::OutputLine line_flag = nw::snd::OUTPUT_LINE_MAIN)
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::holdSound(label, screen_pos, line_flag);
+        }
+
+        void calc(const sead::Vector2f& pos)
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::calc(screen_pos);
+        }
+
+        void calc(const sead::Vector3f& pos)
+        {
+            sead::Vector2f screen_pos;
+            cvtSndObjctPos(&screen_pos, pos);
+            SndObjctEmy::calc(screen_pos);
+        }
     };
 
     class AudioObjctCSPly

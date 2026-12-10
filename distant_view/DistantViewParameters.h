@@ -26,15 +26,15 @@ public:
     void calcModelMtx(sead::Matrix34f* model_mtx) const;
 
 protected:
-    DistantViewParamMgr       mParamList;
-    ParamVec2               mProjOffset;
+    DistantViewParamMgr     mParamList;
+    ParamVec2f              mProjOffset;
     ParamU32                mTypeDirY;
     ParamF32                mMagnifProjOffsetY;
     ParamF32                mMagnifCameraPosY;
     ParamF32                mModelOffsetX;
     ParamF32                mModelOffsetY;
     ParamF32                mModelOffsetZ;
-    ParamVec2               mIndirectScrollSpd;
+    ParamVec2f              mIndirectScrollSpd;
     const sead::Vector3f*   mBgPos;
 };
 static_assert(sizeof(DistantViewParameters) == 0x16C, "DistantViewParameters size mismatch");

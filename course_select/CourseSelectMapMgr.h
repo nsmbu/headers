@@ -2,7 +2,7 @@
 
 #include <course_select/CourseSelectParallelExecuter.h>
 #include <course_select/MapModel.h>
-#include <course_select/WorldMgr.h>
+#include <game/WorldMgr.h>
 
 #include <container/seadOffsetList.h>
 #include <heap/seadDisposer.h>

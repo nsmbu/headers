@@ -1,6 +1,6 @@
 #pragma once
 
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 
 #include <common/aglShaderProgramArchive.h>
 #include <heap/seadHeap.h>

@@ -184,14 +184,14 @@ public:
     void deleteActor_(bool manual_deleted);
 
 public:
-    Collision& getCollisionCheck()
+    Collision& getCollision()
     {
-        return mCollisionCheck;
+        return mCollision;
     }
 
-    const Collision& getCollisionCheck() const
+    const Collision& getCollision() const
     {
-        return mCollisionCheck;
+        return mCollision;
     }
 
     bool isExecEnable() const

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <effect/EffectLabel.h>
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 
 #include <math/seadMatrix.h>
 

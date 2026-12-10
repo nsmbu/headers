@@ -168,7 +168,7 @@ protected:
     u16 _418;                                   ///< Unused.
     u32 mActorCnt;
     u16 mEditCoin2Cnt;                          // TODO: better name, bg related?
-    SaveData::CoinEditCoin mEditCoin2[300];     // TODO: better name, bg related? also not 100% sure about this type
+    SaveMgr::FileData::CoinEditCoin mEditCoin2[300]; // TODO: better name, bg related? also not 100% sure about this type
     JouchuLiftBufferInfo mJouchuLiftBufferInfo;
     GroupLiftBufferInfo mGroupLiftBufferInfo;
     s8 _1360[256];                              // still coin edit related

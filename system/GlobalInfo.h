@@ -142,7 +142,7 @@ public:
         return mCSSwitchState;
     }
 
-    SaveData::CSLocation& getAirshipLocation()
+    SaveMgr::FileData::CSLocation& getAirshipLocation()
     {
         return mAirshipLocation;
     }
@@ -163,7 +163,7 @@ public:
         return mChibiYoshiAvailableFlag;
     }
 
-    SaveData::LevelStat& getLevelStat()
+    SaveMgr::FileData::LevelStat& getLevelStat()
     {
         return mLevelStat;
     }
@@ -188,7 +188,7 @@ protected:
     u32                                         _30[(0x78 - 0x30) / sizeof(u32)];
     CSSwitchState                               mCSSwitchState;
     u32                                         _7c[(0x1C8 - 0x7C) / sizeof(u32)];
-    SaveData::CSLocation                        mAirshipLocation;
+    SaveMgr::FileData::CSLocation               mAirshipLocation;
     u32                                         _1cc[(0x208 - 0x1CC) / sizeof(u32)];
     sead::BitFlag16                             mWorldCompletionFlag;
     bool                                        _20a;
@@ -196,7 +196,7 @@ protected:
     u8                                          _20c;
     sead::BitFlag8                              mChibiYoshiAvailableFlag;
     u32                                         _210[(0x31C - 0x210) / sizeof(u32)];
-    SaveData::LevelStat                         mLevelStat;
+    SaveMgr::FileData::LevelStat                mLevelStat;
     u32                                         _3d8[(0x82C - 0x3D8) / sizeof(u32)];
     sead::BitFlag8                              mGameCompletionFlag;
     u8                                          _82d;

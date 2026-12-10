@@ -11,7 +11,7 @@ class BgCrossStatusCheckCallBack : public BgCrossCallBack
 {
 public:
     BgCrossStatusCheckCallBack(BgCollision* bc)
-        : mBgCollisionCheck(bc)
+        : mBgCollision(bc)
     {
     }
 
@@ -21,6 +21,6 @@ public:
     bool LineCheckCallBack(const LineCheckResult& hit_res) override;
 
 protected:
-    BgCollision*  mBgCollisionCheck;
+    BgCollision*  mBgCollision;
 };
 static_assert(sizeof(BgCrossStatusCheckCallBack) == 0x8, "BgCrossStatusCheckCallBack size mismatch");

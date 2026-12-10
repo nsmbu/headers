@@ -99,7 +99,7 @@ protected:
     // Address: 0x0202F110
     virtual void startBossClearBGM_() const
     {
-        SndSceneMgr::instance()->startBossClearFanfare(SndSceneMgr::cBossClear_Toride);
+        SndSceneMgr::instance()->startBossClear(SndSceneMgr::cBossClear_Toride);
     }
 
     // Address: 0x0202E5B8
