@@ -18,7 +18,7 @@ public:
 
     StateIf* build(const StateID& state_id) override
     {
-        mState.setStateID(static_cast<const MStateID<T>*>(&state_id));
+        mState.setID(static_cast<const MStateID<T>*>(&state_id));
         mState.initialize();
         return &mState;
     }
@@ -26,19 +26,19 @@ public:
     void dispose(StateIf*& state) override
     {
         mState.finalize();
-        mState.setStateID(nullptr);
+        mState.setID(nullptr);
         state = nullptr;
     }
 
     StateIf* wakeup(const StateID& state_id) override
     {
-        mState.setStateID(static_cast<const MStateID<T>*>(&state_id));
+        mState.setID(static_cast<const MStateID<T>*>(&state_id));
         return &mState;
     }
 
     void sleep(StateIf*& state) override
     {
-        mState.setStateID(nullptr);
+        mState.setID(nullptr);
         state = nullptr;
     }
 
