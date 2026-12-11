@@ -15,7 +15,7 @@ public:
     // Address: 0x028694D4
     ~PropBlock() override;
 
-private:
+protected:
     // Address: 0x02868778
     Result create() override;
     // Address: 0x02868918
