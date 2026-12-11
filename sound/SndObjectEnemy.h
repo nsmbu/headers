@@ -2,31 +2,47 @@
 
 #include <sound/SndObjectCommon.h>
 
+/*
+SndObjctEmy::stopSound(char const*)
+SndObjctEmy::stopActorSound()
+SndObjctEmy::pauseSound(char const*, bool)
+*/
+
+// vtbl Address: //! might be deleted??
 class SndObjctEmy : public NMSndObject
 {
 public:
-    SndObjctEmy(ObjType type, nw::snd::OutputLine line_flag)
+    SndObjctEmy(OBJ_TYPE type, nw::snd::OutputLine line_flag)
         : NMSndObject(type, line_flag)
     {
     }
+
+    ~SndObjctEmy() override { }
 
     // Address: 0x029BE940
     void startSound(const char* label, nw::snd::OutputLine line_flag) override;
     // Address: 0x029BE9E8
     void holdSound(const char* label, nw::snd::OutputLine line_flag) override;
-    
+
     // Address: 0x029BE9EC
     void startSound(const char* label, s16 seq_var, nw::snd::OutputLine line_flag) override;
     // Address: 0x029BEA9C
     void holdSound(const char* label, s16 seq_var, nw::snd::OutputLine line_flag) override;
-    
+
     // Address: 0x029BEAA0
     void startSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag) override;
     // Address: 0x029BEAA4
     void holdSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag) override;
 };
-static_assert(sizeof(SndObjctEmy) == sizeof(NMSndObject));
+static_assert(sizeof(SndObjctEmy) == sizeof(NMSndObject), "SndObjctEmy size mismatch");
 
+/*
+SndObjctCmnEmy::stopSound(char const*)
+SndObjctCmnEmy::stopActorSound()
+SndObjctCmnEmy::pauseSound(char const*, bool)
+*/
+
+// vtbl Address: //! might be deleted??
 class SndObjctCmnEmy : public NMSndObjectCmn
 {
 public:
@@ -34,6 +50,8 @@ public:
         : NMSndObjectCmn(line_flag)
     {
     }
+
+    ~SndObjctCmnEmy() override { }
 
     // Address: 0x029BEB48
     void startSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag) override;
@@ -45,4 +63,4 @@ public:
     // Address: 0x029BEB54
     void holdSound(const char* label, s32 handle_id, const sead::Vector2f& pos, s16 seq_var, nw::snd::OutputLine line_flag);
 };
-static_assert(sizeof(SndObjctCmnEmy) == sizeof(NMSndObjectCmn));
+static_assert(sizeof(SndObjctCmnEmy) == sizeof(NMSndObjectCmn), "SndObjctCmnEmy size mismatch");

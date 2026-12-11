@@ -6,7 +6,7 @@ class Nokonoko : public Shell
 {
 public:
     // Address: 0x10205668
-    static FStateVirtualID<Nokonoko> StateID_Kick;
+    static MStateVirtualID<Nokonoko> StateID_Kick;
 
 public:
     // Address: 0x02400B08

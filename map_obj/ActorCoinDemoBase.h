@@ -12,7 +12,7 @@ class ActorCoinDemoBase : public ActorMultiState
 
 public:
     // Address: 0x026C3F18
-    ActorCoinDemoBase(const ActorCreateParam& param);
+    ActorCoinDemoBase(const ActorCreateParameter& param);
     // Address: 0x026C43D4
     ~ActorCoinDemoBase() override { }
 
@@ -21,8 +21,34 @@ protected:
     bool execute() override;
     // Address: 0x026C4070
     bool draw() override;
+
+public:
+    // Address: 0x026C40A0
+    void createModel();
     // Address: 0x026C3F8C
-    void updateModel();
+    void calcModel();
+
+public:
+    /**
+     * @brief 1.0f
+     * @par Address: 0x100F24DC
+     */
+    static const f32 cXSpeedMax;    
+    /**
+     * @brief -8.0f
+     * @par Address: 0x100F24E0
+     */
+    static const f32 cYSpeedMax;  
+    /**
+     * @brief 3.0f
+     * @par Address: 0x100F24E4
+     */
+    static const f32 cJumpSpeed;  
+    /**
+     * @brief -0.1875f
+     * @par Address: 0x100F24E8
+     */
+    static const f32 cJumpGravity;
 
 protected:
     AnimModel* mModel;

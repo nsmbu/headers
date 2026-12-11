@@ -2,9 +2,45 @@
 
 #include <actor/ActorState.h>
 #include <actor/Profile.h>
-#include <collision/ActorBoxBgCollision.h>
+#include <collision/RectangleObjBg.h>
 
-class AnimModel;
+/*
+KillerHoudai::initializeState_Wait()
+KillerHoudai::executeState_Wait()
+KillerHoudai::finalizeState_Wait()
+KillerHoudai::initializeState_Slide()
+KillerHoudai::executeState_Slide()
+KillerHoudai::finalizeState_Slide()
+KillerHoudai::initializeState_CullWait()
+KillerHoudai::executeState_CullWait()
+KillerHoudai::finalizeState_CullWait()
+KillerHoudai::initializeForSlide_()
+KillerHoudai::initializeForMagnum_()
+KillerHoudai::initializeForNormal_()
+KillerHoudai::shotKillerSimple_()
+KillerHoudai::callBackF(ObjBgBase*, BgCollision*)
+KillerHoudai::callBackW(ObjBgBase*, BgCollision*, Dir)
+KillerHoudai::createModel_()
+KillerHoudai::calcModelMagnumStand_()
+KillerHoudai::calcModelSlideStand_()
+KillerHoudai::calcModelNormalStand_()
+KillerHoudai::getKillerType_()
+KillerHoudai::checkAndClearDeadKillerID_()
+KillerHoudai::drawMagnumStand_()
+KillerHoudai::drawSlideStand_()
+KillerHoudai::drawNormalStand_()
+KillerHoudai::callBack_common(Actor*, Actor*)
+KillerHoudai::createNormalModel_()
+KillerHoudai::createSlideModel_()
+KillerHoudai::calcYPosAndScaleForSlideDraw_()
+KillerHoudai::isInDisplay_()
+KillerHoudai::getEmptyKillerID_()
+KillerHoudai::checkAndCreateKillerForSlide_()
+KillerHoudai::checkAndPlayAnim_()
+*/
+
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
 
 // vtbl Address: 0x1008C448
 class KillerHoudai : public ActorState
@@ -15,14 +51,15 @@ class KillerHoudai : public ActorState
 
 public:
     // Address: 0x1008C03C
-    static const ActorCreateInfo cActorCreateInfo;
+    static const ActorData cActorCreateInfo;
     // Address: 0x1008C060
-    static const ActorCreateInfo cActorCreateInfoMagnum;
+    static const ActorData cActorCreateInfoMagnum;
 
 public:
     // Address: 0x023BCC74
-    KillerHoudai(const ActorCreateParam& param);
-    virtual ~KillerHoudai() { }
+    KillerHoudai(const ActorCreateParameter& param);
+    // Address: 0x023C0E60
+    ~KillerHoudai() override { }
 
 protected:
     // Address: 0x023BE448
@@ -32,19 +69,19 @@ protected:
     // Address: 0x023BF214
     bool draw() override;
     // Address: 0x023BF2C4
-    Result doDelete() override;
+    Result destroy() override;
 
     // Address: 0x023BFBF8
-    virtual void createMdlMag_();
+    virtual void createMagnumModel_();
 
     // Address: 0x023BF418
-    bool tryShoot_() const;
+    bool checkAndCreateKillerForNormal_() const;
 
 protected:
     AnimModel*                          mAnimModelA;
     AnimModel*                          mAnimModelB;
     sead::SafeArray<AnimModel*, 16>     mAnimModelC;
-    ActorBoxBgCollision                 mBoxBgCollision;
+    RectangleObjBg                      mRectObjBg;
     u32                                 _1aa0[0x50 / sizeof(u32)];
     sead::Vector3f                      _1af0;
     sead::Vector3f                      _1afc;
@@ -74,7 +111,7 @@ protected:
     u32                                 _1dd0;
     u32                                 _1dd4;
     u32                                 _1dd8;
-    u32                                 mShotCountDown;
+    u32                                 mShotCountdown;
     u32                                 _1de0;
     u32                                 _1de4;
     u32                                 _1de8;
@@ -85,4 +122,4 @@ protected:
     u8                                  _1df3;
     u32                                 _1df4;
 };
-static_assert(sizeof(KillerHoudai) == 0x1DF8);
+static_assert(sizeof(KillerHoudai) == 0x1DF8, "KillerHoudai size mismatch");

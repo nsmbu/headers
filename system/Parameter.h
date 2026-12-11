@@ -10,45 +10,45 @@ class ReadStream;
 
 }
 
-class ParameterBase;
+class ParamBase;
 
-class ParameterListBase : public sead::TList<ParameterBase*>
+class IParamMgr : public sead::TList<ParamBase*>
 {
 public:
-    ParameterListBase()
+    IParamMgr()
     {
     }
 
-    virtual void read(const void* file, u32 size) = 0;
+    virtual void import(const u8* file, u32 size) = 0;
 };
 
-class ParameterBase : public sead::IDisposer
+class ParamBase : public sead::IDisposer
 {
 public:
-    ParameterBase(ParameterListBase* list, const char* name);
-    virtual ~ParameterBase();
+    ParamBase(IParamMgr* list, const char* name);
+    ~ParamBase() override;
 
     virtual void read(sead::ReadStream& stream);
 
     const char* getName() const { return mName; }
 
 protected:
-    const char*                     mName;
-    sead::TListNode<ParameterBase*> mListNode;
+    const char*                 mName;
+    sead::TListNode<ParamBase*> mListNode;
 };
-static_assert(sizeof(ParameterBase) == 0x24);
+static_assert(sizeof(ParamBase) == 0x24);
 
 template <typename T>
-class Parameter : public ParameterBase
+class Param : public ParamBase
 {
 public:
-    Parameter(const T& default_value, ParameterListBase* list, const char* name)
-        : ParameterBase(list, name)
+    Param(const T& default_value, IParamMgr* list, const char* name)
+        : ParamBase(list, name)
     {
         mValue = default_value;
     }
 
-    virtual ~Parameter()
+    ~Param() override
     {
     }
 
@@ -63,23 +63,29 @@ public:
     T* operator->() { return &mValue; }
     const T* operator->() const { return &mValue; }
 
-private:
-    T   mValue;
+protected:
+    T mValue;
+};
+
+template <typename T>
+class Vector2Param : public Param<sead::Vector2<T>>
+{
+    void read(sead::ReadStream& stream) override;
 };
 
 template <>
-void Parameter<u32>::read(sead::ReadStream& stream);
+void Param<u32>::read(sead::ReadStream& stream);
 
 template <>
-void Parameter<f32>::read(sead::ReadStream& stream);
+void Param<f32>::read(sead::ReadStream& stream);
 
 template <>
-void Parameter<sead::Vector2f>::read(sead::ReadStream& stream);
+void Vector2Param<f32>::read(sead::ReadStream& stream);
 
-typedef Parameter<u32> ParamU32;
-typedef Parameter<f32> ParamF32;
-typedef Parameter<sead::Vector2f> ParamVec2;
+typedef Param<u32> ParamU32;
+typedef Param<f32> ParamF32;
+typedef Vector2Param<f32> ParamVec2f;
 
-static_assert(sizeof(ParamU32)  == 0x28);
-static_assert(sizeof(ParamF32)  == 0x28);
-static_assert(sizeof(ParamVec2) == 0x2C);
+static_assert(sizeof(ParamU32)  == 0x28, "ParamU32 size mismatch");
+static_assert(sizeof(ParamF32)  == 0x28, "ParamF32 size mismatch");
+static_assert(sizeof(ParamVec2f) == 0x2C, "ParamVec2f size mismatch");

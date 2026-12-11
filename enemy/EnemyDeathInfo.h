@@ -3,12 +3,13 @@
 #include <math/seadVector.h>
 
 class Enemy;
-class StateID;
+class stateID;
+typedef stateID StateID;
 
 class EnemyDeathInfo
 {
 public:
-    struct Arg
+    struct DeathData
     {
         sead::Vector2f  speed;
         f32             max_fall_speed;
@@ -18,18 +19,18 @@ public:
         u8              direction;
         s8              player_no;
     };
-    static_assert(sizeof(Arg) == 0x18);
+    static_assert(sizeof(DeathData) == 0x18, "EnemyDeathInfo::DeathData size mismatch");
 
 public:
     /**
      * @brief { { 1.5f, 3.9f }, -4.0f, -0.24375f, nullptr, -1, 0, -1 }
      * @par Address: 0x101CE360
      */
-    static Arg sDefaultArg;
+    static DeathData cInitialDeathData;
 
 public:
     EnemyDeathInfo()
-        : mArg(sDefaultArg)
+        : mArg(cInitialDeathData)
         , mIsDead(false)
     {
     }
@@ -40,12 +41,12 @@ public:
     }
 
     // Address: 0x0232EFA0
-    void kill(const Arg& arg);
+    void setDeathInfo(const DeathData& arg);
 
-private:
-    Arg     mArg;
-    bool    mIsDead;
+protected:
+    DeathData   mArg;
+    bool        mIsDead;
 
     friend class Enemy;
 };
-static_assert(sizeof(EnemyDeathInfo) == 0x1C);
+static_assert(sizeof(EnemyDeathInfo) == 0x1C, "EnemyDeathInfo size mismatch");

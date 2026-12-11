@@ -4,6 +4,8 @@
 
 #include <nw/ut/ut_Memory.h>
 
+// Cafe only, refactored into nn on Ounce.
+
 // vtbl Address: 0x100E38C0
 class LayoutAllocator : public nw::ut::IAllocator
 {
@@ -28,4 +30,4 @@ public:
 protected:
     sead::Heap* mHeap;
 };
-static_assert(sizeof(LayoutAllocator) == 8);
+static_assert(sizeof(LayoutAllocator) == 0x8, "LayoutAllocator size mismatch");

@@ -4,6 +4,8 @@
 
 #include <nw/lyt/lyt_TextBox.h>
 
+// Cafe only, was refactored in Ounce.
+
 // TODO
 class TextBox : public nw::lyt::TextBox
 {
@@ -23,4 +25,4 @@ protected:
     u32 mTextBufLen;
     bool _114;
 };
-static_assert(sizeof(TextBox) == 0x118);
+static_assert(sizeof(TextBox) == 0x118, "TextBox size mismatch");

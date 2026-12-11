@@ -1,40 +1,71 @@
 #pragma once
 
 #include <actor/Profile.h>
-#include <collision/ActorCollisionDrcTouchCallback.h>
-#include <enemy/CarryEnemy.h>
-#include <enemy/EnemyBoyoMgr.h>
+#include <collision/DrcTouchCallBack.h>
+#include <enemy/CarryEnemyBase.h>
+#include <enemy/EnemyBoyonMgr.h>
+
+/*
+MechaKoopa::startTouchDrcImpl_(Collision*, sead::Vector2<float> const&)
+
+MechaKoopa::createModel_()
+MechaKoopa::calcCcOffset_()
+MechaKoopa::initializeSleepTimer_()
+MechaKoopa::calcModel_()
+
+MechaKoopa::isActiveAction_() const
+MechaKoopa::playWalkSE_() const
+MechaKoopa::setAnim_(MechaKoopa::AnimType)
+
+MechaKoopa::mechaFumiEffect_()
+
+MechaKoopa::etcDamageCheck(Collision*, Collision*)
+MechaKoopa::setEffectLanding_(bool)
+
+MechaKoopa::countDownSleep_()
+MechaKoopa::mechaFallBound_()
+
+MechaKoopa::switchOffJump()
+
+*/
 
 // vtbl Address: 0x100945D4
-class MechaKoopaDrcTouchCB : public ActorCollisionDrcTouchCallback
+class MechaKoopaDrcTouchCallBack : public DrcTouchCallBack
 {
 public:
     // Address: 0x023E8F9C
-    bool ccSetTouchNormal(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
+    bool startTouchCollision(Collision* cc, const sead::Vector2f& pos) override;
     // Address: 0x023E8FA4
-    void ccOnTouch(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
+    void startTouchCollisionSe(Collision* cc, const sead::Vector2f& pos) override;
 };
-static_assert(sizeof(MechaKoopaDrcTouchCB) == sizeof(ActorCollisionDrcTouchCallback));
+static_assert(sizeof(MechaKoopaDrcTouchCallBack) == sizeof(DrcTouchCallBack), "MechaKoopaDrcTouchCallBack size mismatch");
 
-class AnimModel;
-class ModelResource;
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
+class ModelRes;
 
 // vtbl Address: 0x10094064
-class MechaKoopa : public CarryEnemy
+class MechaKoopa : public CarryEnemyBase
 {
     // getRuntimeTypeInfoStatic()::typeInfo initialization guard variable   Address: 0x101EAB30
     // getRuntimeTypeInfoStatic()::typeInfo                                 Address: 0x101EAB34
-    SEAD_RTTI_OVERRIDE(MechaKoopa, CarryEnemy)
+    SEAD_RTTI_OVERRIDE(MechaKoopa, CarryEnemyBase)
 
 public:
     // Address: 0x10093DD4
-    static const ActorCreateInfo cActorCreateInfo;
+    static const ActorData cActorData;
+
+    enum AnimType
+    {
+        
+    };
 
 public:
     // Address: 0x023E8A00
-    MechaKoopa(const ActorCreateParam& param);
+    MechaKoopa(const ActorCreateParameter& param);
+    // Address: 0x023EBB00
+    ~MechaKoopa() override { }
 
-protected:
     // Address: 0x023E92E0
     Result create() override;
     // Address: 0x023E95CC
@@ -43,11 +74,8 @@ protected:
     bool draw() override;
 
     // Address: 0x023EA184
-    void blockHitInit_() override;
+    void blockHitInit() override;
 
-public:
-    // Address: 0x023EB8C8
-    bool isSpinLiftUpEnable() override;
     // Address: 0x023EA364
     void waterSplashEffect(const sead::Vector3f&) override;
     // Address: 0x023EA378
@@ -56,23 +84,23 @@ public:
     void poisonSplashEffect(const sead::Vector3f&) override;
 
     // Address: 0x023EA3A0
-    bool vf18C() override;
+    bool switchOffJump() override;
     // Address: 0x023EA058
     bool createIceActor() override;
     // Address: 0x023EA104
     void setIceAnm() override;
     // Address: 0x023EBAF4
-    void calcMdl_Base() override;
+    void updateByOther() override;
     // Address: 0x023E9E90
-    bool etcDamageCheck(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool etcDamageCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023E99FC
-    void vsEnemyHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsEnHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023E9DD4
-    bool hitCallback_Spin(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackSpin(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023E9B8C
-    bool hitCallback_HipAttk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackHipAttk(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023E9D6C
-    bool hitCallback_Fire(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackFire(Collision* cc_self, Collision* cc_other) override;
 
     // StateID_DieFall          Address: 0x10204D70
     // initializeState_DieFall  Address: 0x023EAEF0
@@ -81,62 +109,62 @@ public:
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(MechaKoopa, DieFall)
 
     // Address: 0x023E979C
-    void reactFumiProc(Actor*) override;
+    void fumiCallbackNormal_(Actor*) override;
     // Address: 0x023E98C4
-    void reactSpinFumiProc(Actor*) override;
+    void fumiCallbackSpin_(Actor*) override;
     // Address: 0x023E98D4
-    void playerHitCheck_Awake(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void plHitCheckNormal_(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023E9990
-    void playerHitCheck_Sleep(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void plHitCheckSleep_(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023EA000
-    void playerHitCheck_Sleep_Base(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void setKick_(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023EA4B0
-    void setPutOnChangeState(Actor* player) override;
+    void setCarryReleaseActionDrop_(const Actor* player) override;
     // Address: 0x023EA4C8
-    void setThrowChangeState(Actor* player, bool hard) override;
+    void setCarryReleaseActionThrow_(const Actor* player, bool hard) override;
 
-    // StateID_Carry            Address: 0x10204D4C
-    // initializeState_Carry    Address: 0x023EA834
-    // executeState_Carry       Address: 0x023EA8A0
-    // finalizeState_Carry      Address: 0x023EA99C
-    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(MechaKoopa, Carry)
-    // StateID_Sleep            Address: 0x10204D28
-    // initializeState_Sleep    Address: 0x023EA78C
-    // executeState_Sleep       Address: 0x023EA7B4
-    // finalizeState_Sleep      Address: 0x023EA824
+    // StateID_CarryMove            Address: 0x10204D4C
+    // initializeState_CarryMove    Address: 0x023EA834
+    // executeState_CarryMove       Address: 0x023EA8A0
+    // finalizeState_CarryMove      Address: 0x023EA99C
+    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(MechaKoopa, CarryMove)
+    // StateID_Sleep                Address: 0x10204D28
+    // initializeState_Sleep        Address: 0x023EA78C
+    // executeState_Sleep           Address: 0x023EA7B4
+    // finalizeState_Sleep          Address: 0x023EA824
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(MechaKoopa, Sleep)
 
-    // StateID_Walk         Address: 0x10204C94
-    // initializeState_Walk Address: 0x023EA4E0
-    // executeState_Walk    Address: 0x023EA56C
-    // finalizeState_Walk   Address: 0x023EBAF8
+    // StateID_Walk                 Address: 0x10204C94
+    // initializeState_Walk         Address: 0x023EA4E0
+    // executeState_Walk            Address: 0x023EA56C
+    // finalizeState_Walk           Address: 0x023EBAF8
     DECLARE_STATE_ID(MechaKoopa, Walk)
-    // StateID_Turn         Address: 0x10204CB4
-    // initializeState_Turn Address: 0x023EA6C8
-    // executeState_Turn    Address: 0x023EA6E4
-    // finalizeState_Turn   Address: 0x023EBAFC
+    // StateID_Turn                 Address: 0x10204CB4
+    // initializeState_Turn         Address: 0x023EA6C8
+    // executeState_Turn            Address: 0x023EA6E4
+    // finalizeState_Turn           Address: 0x023EBAFC
     DECLARE_STATE_ID(MechaKoopa, Turn)
-    // StateID_Kick         Address: 0x10204CD4
-    // initializeState_Kick Address: 0x023EA9DC
-    // executeState_Kick    Address: 0x023EAC0C
-    // finalizeState_Kick   Address: 0x023EAD6C
-    DECLARE_STATE_ID(MechaKoopa, Kick)
-    // StateID_Recover          Address: 0x10204CF4
-    // initializeState_Recover  Address: 0x023EADC4
-    // executeState_Recover     Address: 0x023EAE54
-    // finalizeState_Recover    Address: 0x023EAEE0
-    DECLARE_STATE_ID(MechaKoopa, Recover)
+    // StateID_Bound                Address: 0x10204CD4
+    // initializeState_Bound        Address: 0x023EA9DC
+    // executeState_Bound           Address: 0x023EAC0C
+    // finalizeState_Bound          Address: 0x023EAD6C
+    DECLARE_STATE_ID(MechaKoopa, Bound)
+    // StateID_Wakeup               Address: 0x10204CF4
+    // initializeState_Wakeup       Address: 0x023EADC4
+    // executeState_Wakeup          Address: 0x023EAE54
+    // finalizeState_Wakeup         Address: 0x023EAEE0
+    DECLARE_STATE_ID(MechaKoopa, Wakeup)
 
 protected:
-    ModelResource*          mModelResource;
-    AnimModel*              mAnimModel;
-    u32                     mNextTurnTimer;
-    u32                     mDownTimer;
-    u32                     mCurrentAnim;
-    u8                      _18cc;
-    u8                      _18cd;
-    MechaKoopaDrcTouchCB    mDrcTouchCallback;
-    EnemyBoyoMgr            mBoyoMgr;
-    f32                     _18f4;
+    ModelRes*                   mModelRes;
+    AnimModel*                  mAnimModel;
+    u32                         mNextTurnTimer;
+    u32                         mDownTimer;
+    u32                         mCurrentAnim;
+    u8                          _18cc;
+    u8                          _18cd;
+    MechaKoopaDrcTouchCallBack  mDrcTouchCallBack;
+    EnemyBoyonMgr               mBoyonMgr;
+    f32                         _18f4;
 };
-static_assert(sizeof(MechaKoopa) == 0x18F8);
+static_assert(sizeof(MechaKoopa) == 0x18F8, "MechaKoopa size mismatch");

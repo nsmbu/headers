@@ -172,7 +172,7 @@ public:
         return mModelBase->isBodyAnmOn();
     }
 
-    void getJointMtx(sead::Matrixf* mtx, s32 index)
+    void getJointMtx(sead::Matrix34f* mtx, s32 index)
     {
         mModelBase->getJointMtx(mtx, index);
     }
@@ -182,7 +182,7 @@ public:
         mModelBase->getJointPos(pos, index);
     }
 
-    void getJointMtx(sead::Matrixf* mtx, const sead::SafeString& name)
+    void getJointMtx(sead::Matrix34f* mtx, const sead::SafeString& name)
     {
         mModelBase->getJointMtx(mtx, name);
     }
@@ -197,7 +197,7 @@ public:
         mModelBase->play();
     }
 
-    void calc(const sead::Matrixf& mtx)
+    void calc(const sead::Matrix34f& mtx)
     {
         mModelBase->calc(mtx);
     }
@@ -463,12 +463,12 @@ public:
         mModelBase->setTexAnmType(type);
     }
 
-    ModelResource* getModelResFile() const
+    ModelRes* getModelResFile() const
     {
         return mModelBase->getModelResFile();
     }
 
-    ModelResource* getAnmResFile() const
+    ModelRes* getAnmResFile() const
     {
         return mModelBase->getAnmResFile();
     }

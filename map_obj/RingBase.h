@@ -1,6 +1,6 @@
 #pragma once
 
-#include <effect/EffectObj.h>
+#include <effect/LevelEffect.h>
 #include <graphics/AnimModel.h>
 #include <actor/ActorState.h>
 
@@ -13,7 +13,7 @@ class RingBase : public ActorMultiState
 
 public:
     // Address: 0x02871254
-    RingBase(const ActorCreateParam& param);
+    RingBase(const ActorCreateParameter& param);
     // Address: 0x02872288
     ~RingBase() override { }
 
@@ -27,61 +27,65 @@ protected:
 
 public:
     // Address: 0x02871864
-    bool isPlayerWithinRange(s32 player_no);
+    bool checkPassed(s32 player_no);
     // Address: 0x02871700
-    void calcDeltaFromPlayerPos(s32 player_no);
+    void setPlayerDist(s32 player_no);
+    
+protected:
     // Address: 0x02871388
-    void updateModel();
+    void calcModel_();
 
     // Address: 0x02872124
-    virtual void vf18C()
+    virtual void setColorType_()
     {
     }
     // Address: 0x02872128
-    virtual void loadActorRes()
+    virtual void createModel_()
     {
     }
     // Address: 0x0287212C
-    virtual void vf19C()
+    virtual void calcJnt_()
     {
     }
     // Address: 0x02872130
-    virtual void playTexAnim()
+    virtual void setAnimation_()
     {
     }
     // Address: 0x02872134
-    virtual bool createParticles();
+    virtual bool setEffect_();
     // Address: 0x02872138
-    virtual void onCollect()
+    virtual void setCheckPassEffect_()
     {
     }
     // Address: 0x0287213C
-    virtual void vf1BC()
-    {
-    }
-    // Address: 0x028716BC
-    virtual void collectSetSwitchFlag();
-    // Address: 0x02872140
-    virtual void vf1CC()
+    virtual void checkGetCount_()
     {
     }
 
-    // StateID_Wait            Address: 0x102275A8
-    // initializeState_Wait    Address: 0x02872280
-    // executeState_Wait       Address: 0x028718E0
-    // finalizeState_Wait      Address: 0x02871B94
-    DECLARE_STATE_ID(RingBase, Wait)
-    // StateID_Collect         Address: 0x102275C8
-    // initializeState_Collect Address: 0x02871C34
-    // executeState_Collect    Address: 0x02871C4C
-    // finalizeState_Collect   Address: 0x02872284
-    DECLARE_STATE_ID(RingBase, Collect)
+public:
+    // Address: 0x028716BC
+    virtual void switchFlagProc();
+    // Address: 0x02872140
+    virtual void checkNiceCoinCount()
+    {
+    }
+
+    // StateID_Wait         Address: 0x102275A8
+    // initializeState_Wait Address: 0x02872280
+    // executeState_Wait    Address: 0x028718E0
+    // finalizeState_Wait   Address: 0x02871B94
+    DECLARE_STATE_ID(RingBase, Wait);
+    // StateID_Kill         Address: 0x102275C8
+    // initializeState_Kill Address: 0x02871C34
+    // executeState_Kill    Address: 0x02871C4C
+    // finalizeState_Kill   Address: 0x02872284
+    DECLARE_STATE_ID(RingBase, Kill);
 
 protected:
     u32            _17c8;
     sead::Vector3f mEffectPos;
-    EffectObj      mEffect1;
-    EffectObj      mEffect2;
+    LevelEffect    mEffect1;
+    LevelEffect    mEffect2;
     AnimModel*     mModel;
     u32            _18ac;
     u16            mCounter1;

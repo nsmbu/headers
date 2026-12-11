@@ -2,6 +2,15 @@
 
 #include <graphics/LayerMgr.h>
 
+/*
+AreaLayerMgr::initializeCourse(sead::Heap*)
+AreaLayerMgr::initialize(sead::Heap*)
+AreaLayerMgr::initializeFinalKoopa(sead::Heap*)
+AreaLayerMgr::Layer2D::~Layer2D()
+AreaLayerMgr::Layer2D::getRenderStepNum() const
+AreaLayerMgr::Layer2D::getRenderStepName(int) const
+*/
+
 class AreaLayerMgr
 {
 public:

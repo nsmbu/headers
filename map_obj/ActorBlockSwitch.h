@@ -14,12 +14,12 @@ public:
     enum SwitchType : u32
     {
         cSwitchType_Hatena  = 0,
-        cSwitchType_SwitchP = 1
+        cSwitchType_Pswitch = 1
     };
 
 public:
     // Address: 0x026BA304
-    ActorBlockSwitch(const ActorCreateParam& param);
+    ActorBlockSwitch(const ActorCreateParameter& param);
     // Address: 0x026BAF80
     virtual ~ActorBlockSwitch() { }
 
@@ -27,15 +27,25 @@ protected:
     // Address: 0x026BA370
     Result create() override;
 
+public:
     // Address: 0x026BA8D4
-    void spawnItemUp() override;
+    void blockUpMoveDiffer() override;
     // Address: 0x026BA8DC
-    void spawnItemDown() override;
+    void blockDownMoveDiffer() override;
 
     // Address: 0x026BA828
-    void spawnItem(bool down);
+    void moveFinish(bool down);
     // Address: 0x026BA4FC
-    void spawnSwitch(bool down);
+    void createSwitch(bool down);
+
+    // Address: 0x026BA8E4
+    void objbgHitCheck();
+
+    // StateID_BlockWait            Address: 0x1021EF74
+    // initializeState_BlockWait    Address: 0x026BAF78
+    // executeState_BlockWait       Address: 0x026BAA5C
+    // finalizeState_BlockWait      Address: 0x026BAF7C
+    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(ActorBlockSwitch, BlockWait);
 
 public:
     SwitchType getSwitchType() const
@@ -50,7 +60,7 @@ public:
 
 public:
     // Address: 0x100EF29C
-    static const ActorCreateInfo cCreateInfo;
+    static const ActorData cCreateInfo;
 
 protected:
     SwitchType  mSwitchType;

@@ -1,16 +1,15 @@
 #pragma once
 
 #include <actor/PropelParts.h>
-#include <graphics/Light.h>
-#include <map/CarryType.h>
-#include <player/ChangeMgr.h>
+#include <graphics/LevelDynamicLight.h>
+#include <player/ChangeModeParam.h>
 #include <player/PlayerBase.h>
 #include <player/PlayerEatData.h>
 #include <player/PlayerInstrument.h>
 #include <player/PlayerModelMgr.h>
 
-class BalloonChibiYoshi;
-class BubbleChibiYoshi;
+class BalloonYoshi;
+class BubbleYoshi;
 class CarryObjBase;
 class ChibiYoshiBase;
 class EventDown;
@@ -145,6 +144,14 @@ public:
         cBcMode_Direct
     };
 
+    enum LiftUpOption
+    {
+        cLiftUpOption_LiftUp = 0,
+        cLiftUpOption_Carry,
+        cLiftUpOption_LiftUp_2,    // Not used by any object (IIRC)
+        cLiftUpOption_Carry_2      // ^^^
+    };
+
     /**
      * @brief Same as PlayerBase::cJumpSpeedBase
      * @par Address: 0x1022AFF0
@@ -155,7 +162,7 @@ public:
     // ------------------------------------ PlayerObject.cpp ------------------------------------ //
 
     // Address: 0x02923520
-    PlayerObject(const ActorCreateParam& param);
+    PlayerObject(const ActorCreateParameter& param);
 
     virtual ~PlayerObject()
     {
@@ -165,7 +172,7 @@ protected:
     // Address: 0x02923DB0
     Result create() override;
     // Address: 0x02923F04
-    Result doDelete() override;
+    Result destroy() override;
     // Address: 0x02923F44
     bool preDraw() override;
     // Address: 0x02923FA0
@@ -177,17 +184,17 @@ protected:
 
 public:
     // Address: 0x029246FC
-    void executeLastPlayer() override;
+    void calcModel_() override;
     // Address: 0x02924BA0
-    void executeLastAll() override;
+    void calcAfterCollision() override;
 
     // Address: 0x02924CBC
-    void setPlayerNo(s8 id) override;
+    void setPlrNo(s32 id) override;
 
     // Address: 0x02924E98
     void setPlayerModeImpl(PlayerMode mode, bool temporary) override;
 
-private:
+protected:
     inline void setPlayerData_();
 
 public:
@@ -246,11 +253,11 @@ public:
     void selectAction();
 
     // Address: 0x02925818
-    void startQuakeShock(Quake::ShockType shock_type) override;
+    void startQuakeShock(QuakeMgr::ShockType shock_type) override;
     // Address: 0x02925874
     void startPatternRumble(const char* pattern) override;
 
-private:
+protected:
     inline void calcModel_();
 
 public:
@@ -358,38 +365,38 @@ public:
     BgPointType getBgPointType();
 
     // Address: 0x029282A8
-    const PlayerBgPointHIO* getBgPointDataBase(PlayerMode mode, BgPointAnmType anm_type);
+    const PlayerBgPointData* getBgPointDataBase(PlayerMode mode, BgPointAnmType anm_type);
 
-    const PlayerBgPointHIO* getBgPointDataBase(BgPointAnmType anm_type = cBgPointAnmType_Normal)
+    const PlayerBgPointData* getBgPointDataBase(BgPointAnmType anm_type = cBgPointAnmType_Normal)
     {
         return getBgPointDataBase(mMode, anm_type);
     }
 
     // Address: 0x029282F8
-    void reviseBgPointDataCarryHardBlock(ActorBgCollisionCheck::Sensor& wall, ActorBgCollisionCheck::Sensor& head);
+    void reviseBgPointDataCarryHardBlock(BgCollisionData& wall, BgCollisionData& head);
     // Address: 0x02928798
-    void reviseBgPointDataCarryPlayer(ActorBgCollisionCheck::Sensor& wall, ActorBgCollisionCheck::Sensor& head);
+    void reviseBgPointDataCarryPlayer(BgCollisionData& wall, BgCollisionData& head);
     // Address: 0x0292817C
-    void reviseBgPointDataCarryUnk(ActorBgCollisionCheck::Sensor& foot, ActorBgCollisionCheck::Sensor& head, ActorBgCollisionCheck::Sensor& wall);
+    void reviseBgPointDataCarryUnk(BgCollisionData& foot, BgCollisionData& head, BgCollisionData& wall);
 
     // Address: 0x0292861C
-    void reviseBgPointDataCarryPlayerBase(ActorBgCollisionCheck::Sensor& wall, ActorBgCollisionCheck::Sensor& head, bool carry_force_crouch);
+    void reviseBgPointDataCarryPlayerBase(BgCollisionData& wall, BgCollisionData& head, bool carry_force_crouch);
 
     // Address: 0x029283A4
-    CarryPlayerType checkCarryPlayerRoof(const ActorBgCollisionCheck::Sensor& wall, const ActorBgCollisionCheck::Sensor& head);
+    CarryPlayerType checkCarryPlayerRoof(const BgCollisionData& wall, const BgCollisionData& head);
 
     // Address: 0x02928E10
     bool checkChibiYoshiLiftUpBlocked();
 
     // Address: 0x02928F58
-    bool checkCancelTarzanRopeLR(DirType dir);
+    bool checkCancelTarzanRopeLR(Dir dir);
     // Address: 0x02929014
     bool checkCancelTarzanRopeUp();
     // Address: 0x0292908C
     bool checkCancelTarzanRopeUpRDash();
 
     // Address: 0x02929144
-    const PlayerBgPointHIO* getBgPointData() override;
+    const PlayerBgPointData* getBgPointData() override;
 
     // Address: 0x02929228
     f32 getStandHeadBgPointY() override;
@@ -403,7 +410,7 @@ public:
     void clearJumpActionInfo() override;
 
     // Address: 0x029288BC
-    const ActorBgCollisionPlayerCheck::PcCheckArea& getRopeCheckArea();
+    const BgCollisionPlayer::PcCheckArea& getRopeCheckArea();
 
     // Address: 0x029299A8
     bool checkPole();
@@ -511,16 +518,16 @@ public:
     // ------------------------------------ PlayerObjectCc.cpp ------------------------------------ //
 
     // Address: 0x0292E92C
-    void getSpinLiftUpCcSizeInfo(sead::Vector2f* center_offset, sead::Vector2f* half_size);
+    void getSpinLiftUpCcSizeInfo(sead::Vector2f* center_offset, sead::Vector2f* radius);
 
     // Address: 0x0292E9C8
-    virtual void setFireBallDamage(ActorCollisionCheck::Attack attack);
+    virtual void setFireBallDamage(Collision::Attack attack);
 
     // Address: 0x0292EA6C
     virtual CcSizeDataType getCcSizeDataType();
 
     // Address: 0x0292EB3C
-    virtual bool setPlayerFlyDamage(PlayerBase* player_other, ActorCollisionCheck::Attack attack);
+    virtual bool setPlayerFlyDamage(PlayerBase* player_other, Collision::Attack attack);
 
     // Address: 0x0292EC18
     void initCcData();
@@ -822,7 +829,7 @@ public:
     bool setForcedDamage(Actor* actor, DamageType type) override;
 
     // Address: 0x0293153C
-    bool setFlyDamage(DamageType type, DirType dir, bool, bool, f32 speed_F, f32 speed_y) override;
+    bool setFlyDamage(DamageType type, Dir dir, bool, bool, f32 speed_F, f32 speed_y) override;
 
     // Address: 0x02931678
     virtual void setRideOffDamage();
@@ -857,10 +864,10 @@ public:
     Actor* getCarryPropelActor();
 
     // Address: 0x0292CA60
-    const BalloonChibiYoshi* getCarryBalloonChibiYoshi() const;
+    const BalloonYoshi* getCarryBalloonChibiYoshi() const;
 
     // Address: 0x0292CAFC
-    const BubbleChibiYoshi* getCarryBubbleChibiYoshi() const;
+    const BubbleYoshi* getCarryBubbleChibiYoshi() const;
 
     // Address: 0x0292CB98
     bool isLiftUp() override;
@@ -886,11 +893,11 @@ public:
     void releaseCarryActor();
 
     // Address: 0x0292C70C
-    void setCarryBase(ActorUniqueID actor_id, CarryType type);
+    void setCarryBase(UniqueID actor_id, LiftUpOption type);
     // Address: 0x0292D060
-    void setLiftUpBase(ActorUniqueID actor_id, CarryType type);
+    void setLiftUpBase(UniqueID actor_id, LiftUpOption type);
     // Address: 0x0292D138
-    virtual bool setCarry(Actor* actor, CarryType type);
+    virtual bool setCarry(Actor* actor, LiftUpOption type);
 
     // Address: 0x0292CEBC
     void cancelCarry(Actor* actor);
@@ -909,7 +916,7 @@ public:
     // Address: 0x0292D704
     void getCarryPos(sead::Vector3f* pos);
     // Address: 0x0292D704
-    bool getCarryMtx(sead::Matrixf* mtx);
+    bool getCarryMtx(sead::Matrix34f* mtx);
 
     // Address: 0x0292D780
     void calcCarryStep();
@@ -917,14 +924,14 @@ public:
     // Address: 0x0292D8A4
     void clearSpinLiftUpReserve();
     // Address: 0x0292D8BC
-    void checkSpinLiftUpReserve(ActorCollisionCheck* cc);
+    void checkSpinLiftUpReserve(Collision* cc);
     // Address: 0x0292D9A4
     void setSpinLiftUpReserve();
 
     // Address: 0x0292DAE8
     void calcLiftUpOffsetScale();
 
-    ActorUniqueID getCarryActorID() const
+    UniqueID getCarryActorID() const
     {
         return mCarryActorID;
     }
@@ -1040,7 +1047,7 @@ public:
     bool isEnableMameDokanIn() override;
 
     f32 vf584() override;
-    void getDokanWallBgPointData(ActorBgCollisionCheck::Sensor* sensor) override;
+    void getDokanWallBgPointData(BgCollisionData* sensor) override;
 
     void initDemoOutDokan() override;
 
@@ -1067,7 +1074,7 @@ public:
 
     bool setHipAttackToKaniHangAction() override;
 
-    bool vf7F4(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool vf7F4(Collision* cc_self, Collision* cc_other) override;
 
     void releaseFunsuiAction() override;
 
@@ -1083,7 +1090,7 @@ public:
 
     bool isNoDamage() override;
     bool isNoDamagePlayer() override;
-    bool setNormalDamage(ActorCollisionCheck* cc) override;
+    bool setNormalDamage(Collision* cc) override;
     bool setPressBgDamage(DamageType type, bool) override;
 
     void clearStarCount() override { mStarCnt = 0; }
@@ -1093,21 +1100,21 @@ public:
     void endStar() override;
     void setVirusStar(PlayerBase* other) override;
 
-    EffectID getHipDropEffectID() override;
-    EffectID getHipDropExEffectID() override;
-    EffectID getHipDropSurfaceEffectID() override;
-    EffectID getHipDropBlurEffectID() override;
-    EffectID getSlipSmokeEffectID() override;
-    EffectID getTurnBrakeEffectID() override;
-    EffectID getTurnBrakeSmokeEffectID() override;
-    EffectID getRunSmokeEffectID() override;
-    EffectID getDashSmokeEffectID() override;
-    EffectID getLandingSmokeEffectID() override;
-    EffectID getWaterSplashEffectID(bool big) override;
-    EffectID getWaterSplashSEffectID() override;
-    EffectID getPoisonSplashEffectID(bool big) override;
-    EffectID getLavaSplashEffectID(bool big) override;
-    EffectID getLavaWaveSplashEffectID(bool big) override;
+    EffectLabel getHipDropEffectID() override;
+    EffectLabel getHipDropExEffectID() override;
+    EffectLabel getHipDropSurfaceEffectID() override;
+    EffectLabel getHipDropBlurEffectID() override;
+    EffectLabel getSlipSmokeEffectID() override;
+    EffectLabel getTurnBrakeEffectID() override;
+    EffectLabel getTurnBrakeSmokeEffectID() override;
+    EffectLabel getRunSmokeEffectID() override;
+    EffectLabel getDashSmokeEffectID() override;
+    EffectLabel getLandingSmokeEffectID() override;
+    EffectLabel getWaterSplashEffectID(bool big) override;
+    EffectLabel getWaterSplashSEffectID() override;
+    EffectLabel getPoisonSplashEffectID(bool big) override;
+    EffectLabel getLavaSplashEffectID(bool big) override;
+    EffectLabel getLavaWaveSplashEffectID(bool big) override;
 
     void setSubjectCoinTimeUp() override;
     void setSubjectClear() override;
@@ -1155,9 +1162,9 @@ public:
         }
     }
 
-    static DirType getParamPlayerFacingDir(u32 param_0)
+    static Dir getParamPlayerFacingDir(u32 param_0)
     {
-        return DirType(param_0 >> 24 & 0xF);
+        return Dir(param_0 >> 24 & 0xF);
     }
 
     PlayerMode getModePrev() const
@@ -1165,20 +1172,20 @@ public:
         return mModePrev;
     }
 
-    DirType getDirection() const 
+    Dir getDirection() const 
     {
         return mDirection;
     }
 
 protected:
     PlayerModelMgr                  mModelMgr;
-    ActorBgCollisionCheck::Sensor   mBcSensorVine;
+    BgCollisionData                 mBgCollisionVine;
     PlayerMode                      mModePrev;                      // Maybe?
     PlayerMode                      mModeNext;                      // ^^^
     sead::Vector2f                  _2774;
     s32                             mStarTimer;
     s32                             mStarCnt;
-    ActorUniqueID                   mCarryActorID;
+    UniqueID                        mCarryActorID;
     CarryStep                       mCarryStep;
     CarryStep                       mCarryStepPrev;
     f32                             mCarryStepTimer;
@@ -1197,12 +1204,12 @@ protected:
     u32                             _27cc;
     ScrollMode                      mScrollMode;
     PropelParts                     mPropelParts;
-    Light                           mLight;
+    LevelDynamicLight                           mLight;
     s32                             _2998;
     s32                             _299c;
     u8                              _29a0;
     EventPlayerChange*              mEventPlayerChange;
-    ChangeMgr                       mChangeMgr;
+    ChangeModeParam                       mChangeMgr;
     f32                             _29d0;
     u8                              _29d4;
     EventDown*                      mEventDown;
@@ -1213,7 +1220,7 @@ protected:
     DokanCannonType                 mDokanCannonType;
     sead::Vector2f                  mDemoInBossMoveTarget;
     u32                             mPMusaTransformStep;
-    DirType                         mDirection;
+    Dir                         mDirection;
     bool                            _2a04;
     u32                             _2a08;
     u32                             _2a0c;
@@ -1232,11 +1239,11 @@ protected:
     u32                             _2a40;
     s32                             mSlideAttackBgTimer;
     f32                             _2a48;
-    DirType                         mWallSlideDir;
-    ActorUniqueID                   mLiftUpActorID;
+    Dir                             mWallSlideDir;
+    UniqueID                        mLiftUpActorID;
     f32                             mLiftUpReserveSpeed;
     f32                             mLiftUpOffsetRatio;
-    CarryType                       mCarryType;
+    LiftUpOption                    mLiftUpOption;
     s32                             mLiftUpCounter;
     f32                             mLiftUpOffsetScale;
     bool                            mThrowHard;
@@ -1261,7 +1268,7 @@ protected:
     Angle                           _2ac4;
     u32                             _2ac8;
     s32                             _2acc;
-    EffectObj                       _2ad0;
+    LevelEffect                       _2ad0;
     u32                             _2b38;
     sead::Vector2f                  _2b3c;
     u8                              _2b44;
@@ -1281,13 +1288,13 @@ protected:
     bool                            mPropelFlyTime;
     u32                             _2b80;
     s32                             _2b84;
-    EffectObj                       mPropelFallSpinEffect;
-    EffectObj                       _2bf0;
+    LevelEffect                       mPropelFallSpinEffect;
+    LevelEffect                       _2bf0;
     Angle                           _2c58;
-    EffectObj                       mSpinHipAttackEffect;
+    LevelEffect                       mSpinHipAttackEffect;
     u32                             _2cc4;
     u32                             _2cc8;
-    ActorUniqueID                   mPlayerIceActorID;
+    UniqueID                   mPlayerIceActorID;
     QuakeMode                       mQuakeMode;
     s32                             mQuakeRumbleTimer;
     f32                             _2cd8;
@@ -1323,41 +1330,41 @@ protected:
     u32                             _2d4c;
     u32                             _2d50;
     u32                             mMusaFlyStep;
-    PlayerEatData                   mEatData;
+    PlayerEatData                   mEatCallback;
     sead::Vector2f                  mEatPosOffset;
     bool                            _2d84;
     sead::Vector2f                  mEatPosReserve;
-    DirType                         _2d90;
-    ActorUniqueID                   mPlayerHangChildActorID;
-    ActorUniqueID                   mPlayerHangParentActorID;
+    Dir                         _2d90;
+    UniqueID                   mPlayerHangChildActorID;
+    UniqueID                   mPlayerHangParentActorID;
     u32                             _2d9c;
-    sead::Matrixf                   mJrCrownMtx;
+    sead::Matrix34f                   mJrCrownMtx;
     u32                             _2dd0;
     u32                             mQuakeTimer;
     bool                            mQuakeEffectFlag;
-    Effect                          mItemGetEffect1;
-    Effect                          mItemGetEffect2;
-    Effect                          mPowerUpEffect;
-    EffectObj                       mSwimEffect;
-    EffectObj                       mPaddleSwimEffectL;
-    EffectObj                       mPaddleSwimEffectR;
-    EffectObj                       _2fd4;
-    EffectObj                       _303c;
-    Effect                          mSpinJumpEffect;
-    Effect                          mMissSpinJumpEffect;
-    EffectObj                       _3124;
-    EffectObj                       mMusaFlyEffect;
+    EffectBase                          mItemGetEffect1;
+    EffectBase                          mItemGetEffect2;
+    EffectBase                          mPowerUpEffect;
+    LevelEffect                       mSwimEffect;
+    LevelEffect                       mPaddleSwimEffectL;
+    LevelEffect                       mPaddleSwimEffectR;
+    LevelEffect                       _2fd4;
+    LevelEffect                       _303c;
+    EffectBase                          mSpinJumpEffect;
+    EffectBase                          mMissSpinJumpEffect;
+    LevelEffect                       _3124;
+    LevelEffect                       mMusaFlyEffect;
     s32                             mMusaFlyUpEffectIndex;
-    sead::SafeArray<EffectObj, 2>   mMusaFlyUpEffectDoubleBuffer;
+    sead::SafeArray<LevelEffect, 2>   mMusaFlyUpEffectDoubleBuffer;
     u32                             mStarEffectStep;                // 0 = Idle, 1 = Active, 2 = Fading
-    EffectObj                       mStarEffect;
+    LevelEffect                       mStarEffect;
     u32                             mPMusaEffectStep;               // ^^^
-    EffectObj                       mPMusaEffect;
+    LevelEffect                       mPMusaEffect;
     u32                             mPMusaFlyEffectStep;            // ^^^
-    EffectObj                       mPMusaFlyEffect;
+    LevelEffect                       mPMusaFlyEffect;
     u32                             _340c;
     u32                             _3410;
-    EffectObj                       _3414;
+    LevelEffect                       _3414;
     PlayerInstrument                mPlayerInstrument;
     s32                             _3490;                          // Ending Dance related
     s32                             _3494;                          // ^^^

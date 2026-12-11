@@ -6,11 +6,14 @@
 #include <math/seadVector.h>
 #include <time/seadTickTime.h>
 
+// Cafe only, obviously.
+
 class CommentMgr : public sead::CalculateTask
 {
     // setInstance_()                               Address: 0x029C6B74
     // deleteInstance()                             Address: Deleted
     // sInstance                                    Address: 0x101E7D58
+    // SingletonDisposer_::~SingletonDisposer_()    Address: //!!
     SEAD_TASK_SINGLETON_DISPOSER(CommentMgr)
 
 public:
@@ -63,4 +66,4 @@ protected:
     u32                                     _7ec;
     // ...
 };
-static_assert(sizeof(CommentMgr) == 0x7F0);
+static_assert(sizeof(CommentMgr) == 0x7F0, "CommentMgr size mismatch");

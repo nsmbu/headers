@@ -1,41 +1,114 @@
 #pragma once
 
-#include <collision/ActorCollisionDrcTouchCallback.h>
-#include <enemy/EnemyBoyoMgr.h>
-#include <actor/EatData.h>
-#include <effect/EffectObj.h>
-#include <enemy/CarryEnemy.h>
-#include <enemy/EnemyChibiYoshiEatData.h>
+#include <collision/DrcTouchCallBack.h>
+#include <enemy/EnemyBoyonMgr.h>
+#include <actor/EatCallback.h>
+#include <effect/LevelEffect.h>
+#include <enemy/CarryEnemyBase.h>
+#include <enemy/EnemyChibiEatCallback.h>
+
+/*
+Shell::yoshiFumiScoreSet(PlayerBase*)
+
+Shell::checkWater_(bool)
+
+Shell::checkInsideBg_()
+Shell::landEffectProc_()
+Shell::calcShellMatrixRT_(sead::Matrix34<float>*) const
+
+Shell::vsPlayerHitCheckImpl_(Collision*, Collision*)
+Shell::checkFumare_(Collision*, Collision*)
+Shell::checkKickSlide_(Collision*, Collision*)
+Shell::checkFumareDead_(EnemyFumiProc::FumiResult, Collision*)
+Shell::setShellSleepAction_(sead::Vector2<float> const&, bool, Dir, int, int)
+Shell::checkTwoKick_(Actor*)
+Shell::setKickSlide_(Collision*, Collision*, bool)
+Shell::ccCheckKillEachOther_(Collision*, Collision*)
+
+Shell::setShellSlideActionKickDamage_(Collision const&)
+
+Shell::setShellSleepActionDamage_(Collision const*, sead::Vector2<float> const&, bool, Dir)
+
+Shell::throwByOther(Dir)
+Shell::setThrowSlideSpeed_(Actor const*, bool)
+Shell::setCarryReleaseActionDrop_(Actor const*)
+Shell::setCarryReleaseActionThrow_(Actor const*, bool)
+Shell::cullCheck()
+Shell::setKickSlideSpeed_(Actor*, bool)
+
+Shell::clearShellMugenCombo_()
+
+Shell::slideSpin_()
+Shell::kickSE(int) const
+Shell::kickEffect(sead::Vector3<float> const&) const
+Shell::kickEffect(sead::Vector2<float> const&) const
+Shell::turnReverseProc(Angle, bool, bool)
+Shell::turnWakeUpProc(Angle, Angle)
+
+Shell::startTouchDrcImpl_()
+Shell::checkShellMugenCombo_(PlayerBase const*)
+Shell::calcPlayerNoDamageTimer_(PlayerBase const*, bool) const
+Shell::setShellSlideActionKick_(Actor*, bool)
+Shell::setJumpTrampoline_()
+Shell::setFootLandSpeedY_()
+
+Shell::checkShellMugenComboContinue_()
+
+Shell::setShellMugenComboFailedSpeed_()
+Shell::updateFollowEffectSlideBlur_()
+Shell::checkAvailableShellAction_() const
+Shell::setShellSlideAction_(sead::Vector2<float> const&)
+Shell::setShellSlideActionThrow_(Actor const*)
+
+Shell::checkWaterImpl_(bool)
+
+Shell::updateFollowEffectSlideLand_(UtAttr)
+Shell::getEffectLabelLanding_(UtAttr) const
+Shell::getEffectLabelSlideLand_(UtAttr) const
+
+Shell::getDrawRange(sead::BoundBox2<float>*)
+
+Shell::isModeSlide() const
+
+ShellEatCallback::ShellEatCallback(UniqueID)
+ShellEatCallback::ShellEatCallback(UniqueID)
+ShellEatCallback::setEatSpitOut(Actor*)
+*/
+
+// vtbl Address: 0x100A6520
+class ShellDrcTouchCallBack : public DrcTouchCallBack
+{
+public:
+    ShellDrcTouchCallBack()
+        : _4(0)
+    {
+    }
+
+    // Address: 0x024520F4
+    bool startTouchCollision(Collision* cc, const sead::Vector2f& pos) override;
+    // Address: 0x0245213C
+    void startTouchCollisionSe(Collision* cc, const sead::Vector2f& pos) override;
+
+protected:
+    u32 _4;
+};
+static_assert(sizeof(ShellDrcTouchCallBack) == 0x8, "ShellDrcTouchCallBack size mismatch");
+
+//
+class ShellEatCallback : public EatCallback
+{
+    // TODO
+};
 
 // vtbl Address: 0x100A6578
-class Shell : public CarryEnemy
+class Shell : public CarryEnemyBase
 {
     // getRuntimeTypeInfoStatic()::typeInfo initialization guard variable   Address: 0x101EA158
     // getRuntimeTypeInfoStatic()::typeInfo                                 Address: 0x101EA154
-    SEAD_RTTI_OVERRIDE(Shell, CarryEnemy);
-
-protected:
-    // vtbl Address: 0x100A6520
-    class DrcTouchCB : public ActorCollisionDrcTouchCallback
-    {
-    public:
-        DrcTouchCB()
-            : _4(0)
-        {
-        }
-
-        // Address: 0x024520F4
-        bool ccSetTouchNormal(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
-        // Address: 0x0245213C
-        void ccOnTouch(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
-
-    protected:
-        u32 _4;
-    };
-    static_assert(sizeof(DrcTouchCB) == 8);
+    SEAD_RTTI_OVERRIDE(Shell, CarryEnemyBase);
 
 public:
-    enum State : s32
+    enum State
     {
         cState_Invalid = -1,
         cState_InShell = 0,
@@ -51,13 +124,17 @@ public:
     };
     static_assert(sizeof(WaterCheckInfo) == 0x10, "WaterCheckInfo size mismatch");
 
+    enum FormType // TODO: might be State
+    {
+        
+    };
+
 public:
     // Address: 0x024521A0
-    Shell(const ActorCreateParam& param);
+    Shell(const ActorCreateParameter& param);
     // Address: 0x02459724
-    virtual ~Shell();
+    ~Shell() override;
 
-protected:
     // Address: 0x02452EAC
     void postCreate(MainState state) override;
     // Address: 0x02452F34
@@ -66,9 +143,8 @@ protected:
     void postExecute(MainState state) override;
 
     // Address: 0x024561A4
-    void blockHitInit_() override;
+    void blockHitInit() override;
 
-public:
     // Address: 0x02456948
     void setCarryFall(Actor*, s32) override;
 
@@ -91,49 +167,49 @@ public:
 
 public:
     // Address: 0x024572C4
-    bool vf18C() override;
+    bool switchOffJump() override;
 
     // Address: 0x024562C4
     void setIceAnm() override;
 
     // Address: 0x0245634C
-    void returnState_Ice() override;
+    void returnStateIce() override;
 
     // Address: 0x02453824
-    bool etcDamageCheck(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool etcDamageCheck(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x02455398
-    void vsEnemyHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsEnHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x02454D04
-    void vsPlayerHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsPlHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x02454D08
-    void vsYoshiHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsYoshiHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x024558CC
-    void vsChibiYoshiHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsChibiHitCheck(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x02455CE4
-    bool hitCallback_Slip(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackSlip(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x024557D8
-    bool hitCallback_Spin(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackSpin(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x024557BC
-    bool hitCallback_HipAttk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackHipAttk(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x024557D4
-    bool hitCallback_YoshiHipAttk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackYoshiHipAttk(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x02455E2C
-    bool hitCallback_PenguinSlide(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackPenguinSlide(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x024557F0
-    bool hitCallback_Shell(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackShell(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x02455958
-    bool hitCallback_ChibiYoshiLight(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackChibiLight(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x02456674
-    void fumiJumpSet(Actor* player) override;
+    void fumiJumpSet(PlayerBase* player) const override;
     // Address: 0x02456750
-    void fumiScoreSet(Actor* player) override;
+    void fumiScoreSet(PlayerBase* player) override;
     // Address: 0x0245963C
-    void yoshiFumiScoreSet(Actor* player) override;
+    void yoshiFumiScoreSet(PlayerBase* player) override;
     // Address: 0x024567B4
-    void fumiSE(Actor* player) override;
+    void fumiSE(const PlayerBase& player) const override;
 
     // StateID_DieFall          Address: 0x10207350
     // initializeState_DieFall  Address: 0x024589F8
@@ -142,113 +218,108 @@ public:
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Shell, DieFall);
 
     // Address: 0x02456B04
-    void setPutOnChangeState(Actor* player) override;
+    void setCarryReleaseActionDrop_(const Actor* player) override;
     // Address: 0x02456B20
-    void setThrowChangeState(Actor* player, bool hard) override;
+    void setCarryReleaseActionThrow_(const Actor* player, bool hard) override;
 
-    // StateID_Carry            Address: 0x1020729C
-    // initializeState_Carry    Address: 0x02457AE8
-    // executeState_Carry       Address: 0x02457B90
-    // finalizeState_Carry      Address: 0x02457CB4
-    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Shell, Carry);
-    // StateID_Sleep            Address: 0x10207278
-    // initializeState_Sleep    Address: 0x024576E0
-    // executeState_Sleep       Address: 0x02457788
-    // finalizeState_Sleep      Address: 0x02457A90
+    // StateID_CarryMove            Address: 0x1020729C
+    // initializeState_CarryMove    Address: 0x02457AE8
+    // executeState_CarryMove       Address: 0x02457B90
+    // finalizeState_CarryMove      Address: 0x02457CB4
+    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Shell, CarryMove);
+
+    // StateID_Sleep                Address: 0x10207278
+    // initializeState_Sleep        Address: 0x024576E0
+    // executeState_Sleep           Address: 0x02457788
+    // finalizeState_Sleep          Address: 0x02457A90
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Shell, Sleep);
 
-    virtual void vf574() = 0;
+    virtual void changeFormCallback_(FormType, FormType) = 0;
 
     // Address: 0x02452A3C
-    virtual void vf57C(Actor*);
+    virtual void setYoshiEatSpitOutImpl_(Actor*);
     // Address: 0x02454E04
-    virtual void vf584();
+    virtual void setNonDeadFumareAction_(/* EnemyFumiProc::FumiResult, Collision*, Collision* */);
     // Address: 0x02455F5C
-    virtual u32 vf58C(u32, f32);
-    
+    virtual u32 startTouchDrcImpl_(Collision*, const sead::Vector2f&);
+
     // Address: 0x02459624
-    virtual void vf594();
+    virtual void setHitCcTurn_();
     
     // Address: 0x02459628
-    virtual void vf59C();
+    virtual void setAfterSleepState();
     
     // Address: 0x0245962C
-    virtual u32 vf5A4();
+    virtual bool isDeathShell() const;
     
     // Address: 0x02459634
-    virtual u32 vf5AC();
+    virtual u32 turnProc(); // TODO: retval
     
     // Address: 0x024564F0
-    virtual bool vf5B4();
+    virtual bool countDownSleep();
     
     // Address: 0x02459640
-    virtual u32 vf5BC();
+    virtual bool isBlockHitDeath() const;
     
     // Address: 0x02459648
-    virtual u32 vf5C4();
+    virtual bool isFumiInvalid() const;
     
     // Address: 0x02456EE4
-    virtual bool vf5CC();
+    virtual bool checkCullingSlideShell_();
 
-    virtual void vf5D4() = 0;
+    virtual void* getBgPointData() = 0; // TODO: retval
 
     // Address: 0x024575AC
-    virtual EffectID vf5DC();
+    virtual EffectLabel getEffectLabelLanding_();
     
     // Address: 0x024596EC
-    virtual EffectID vf5E4();
+    virtual EffectLabel getEffectLabelWaterIn_();
 
     // Address: 0x024596F4
-    virtual EffectID vf5EC();
+    virtual EffectLabel getEffectLabelPoison_();
     
     // Address: 0x024596FC
-    virtual EffectID vf5F4();
+    virtual EffectLabel getEffectLabelLava_();
     
     // Address: 0x02459704
-    virtual EffectID vf5FC();
+    virtual EffectLabel getEffectLabelSlideHitWall_();
 
     // Address: 0x024575C0
-    virtual EffectID vf604();
+    virtual EffectLabel getEffectLabelSlideLand_();
 
-    virtual void vf60C() = 0;
+    virtual EffectLabel getEffectLabelSlideBlur_() = 0;
 
-    virtual void vf614() = 0;
+    virtual EffectLabel getEffectLabelSlideBlurSakasa_() = 0;
 
     // Address: Deleted
-    virtual void vf61C();
+    virtual void setEffectSlideHitWall_(const sead::Vector3f& pos) const;
     
-    // StateID_Slide            Address: 0x102072C0
-    // initializeState_Slide    Address: 0x02457CE8
-    // executeState_Slide       Address: 0x02457F60
-    // finalizeState_Slide      Address: 0x02458368
-    DECLARE_STATE_VIRTUAL_ID_OVERRIDE(Shell, Slide);
-    
-    // Address: 0x02458614
-    virtual void vf63C();
-    // Address: 0x02458680
-    virtual void vf644();
+    // StateID_Slide                    Address: 0x102072C0
+    // initializeState_Slide            Address: 0x02457CE8
+    // executeState_Slide               Address: 0x02457F60
+    // finalizeState_Slide              Address: 0x02458368
+    DECLARE_STATE_VIRTUAL_ID_BASE(Shell, Slide)
 
-    // Address: 0x02459718
-    virtual void vf64C();
+    // StateID_Wakeup                   Address: //!!
+    // initializeState_Wakeup           Address: 0x02458614
+    // executeState_Wakeup              Address: 0x02458680
+    // finalizeState_Wakeup             Address: 0x02459718
+    DECLARE_STATE_VIRTUAL_ID_BASE(Shell, Wakeup)
 
-    // Address: 0x02458754
-    virtual void vf654();
-    // Address: 0x02458794
-    virtual void vf65C();
+    // StateID_WakeupTurn               Address: //!!
+    // initializeState_WakeupTurn       Address: 0x02458754
+    // executeState_WakeupTurn          Address: 0x02458794
+    // finalizeState_WakeupTurn         Address: 0x0245971C
+    DECLARE_STATE_VIRTUAL_ID_BASE(Shell, WakeupTurn)
 
-    // Address: 0x0245971C
-    virtual void vf664();
-
-    // Address: 0x0245887C
-    virtual void vf66C();
-    // Address: 0x024588D8
-    virtual void vf674();
-
-    // Address: 0x02459720
-    virtual void vf67C();
+    // StateID_WakeupReverse            Address: //!!
+    // initializeState_WakeupReverse    Address: 0x0245887C
+    // executeState_WakeupReverse       Address: 0x024588D8
+    // finalizeState_WakeupReverse      Address: 0x02459720
+    DECLARE_STATE_VIRTUAL_ID_BASE(Shell, WakeupReverse)
 
 public:
-    DrcTouchCB getDrcTouchCallback() const
+    ShellDrcTouchCallBack getDrcTouchCallback() const
     {
         return mDrcTouchCallback;
     }
@@ -269,7 +340,7 @@ protected:
     u8          	       _18e2;
     u8                     _18e3;
     f32                    _18e4;
-    ActorUniqueID          _18e8;
+    UniqueID               _18e8;
     u32                    _18ec;
     bool                   _18f0;
     u8                     _18f1;
@@ -283,10 +354,10 @@ protected:
     u32                    _1908;
     u32                    _190c;
     u32                    _1910;
-    EatData                mYoshiEatData;
-    EnemyChibiYoshiEatData mChibiYoshiEatData;
-    DrcTouchCB             mDrcTouchCallback;
-    EnemyBoyoMgr           mBoyoMgr;
+    ShellEatCallback       mEatCallback;
+    ChibiEatCallback       mChibiEatCallback;
+    ShellDrcTouchCallBack  mDrcTouchCallback;
+    EnemyBoyonMgr          mBoyonMgr;
     u8                     _1984;
     u8                     _1985;
     u8                     _1986;
@@ -310,8 +381,8 @@ protected:
     u8                     _19b9;
     u8                     _19ba;
     u8                     _19bb;
-    EffectObj              _19bc;
-    EffectObj              _1a24;
+    LevelEffect            _19bc;
+    LevelEffect            _1a24;
     u8                     _1a8c;
     u8                     _1a8d;
     u8                     _1a8e;

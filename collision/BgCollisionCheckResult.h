@@ -5,34 +5,34 @@
 
 #include <math/seadVector.h>
 
-class BgCollision;
+class ObjBgBase;
 
-struct BgCollisionCheckResultPoint
+struct PointCheckResult
 {
-    u64             bg_check_data;          // See BgUnitCode
-    BgCollision*    bg_collision;
+    BgUnitCode      bg_unit_code;
+    ObjBgBase*      bg_collision;
   //u32             _c[4 / sizeof(u32)];    // Alignment???
 };
-static_assert(sizeof(BgCollisionCheckResultPoint) == 0x10);
+static_assert(sizeof(PointCheckResult) == 0x10, "PointCheckResult size mismatch");
 
-struct BgCollisionCheckResultArea
+struct LineCheckResult
 {
     u8              hit_direction_flag;
     sead::Vector2f  hit_pos;
     Angle           hit_angle;
     Angle           _10;
   //u32             _14[4 / sizeof(u32)];   // Alignment???
-    u64             bg_check_data;          // See BgUnitCode
-    BgCollision*    bg_collision;
+    BgUnitCode      bg_unit_code;
+    ObjBgBase*      bg_collision;
   //u32             _24[4 / sizeof(u32)];   // More alignment???
 
-    BgCollisionCheckResultArea()
+    LineCheckResult()
     {
     }
 
-    BgCollisionCheckResultArea(f32 x, f32 y)
+    LineCheckResult(f32 x, f32 y)
         : hit_pos(x, y)
     {
     }
 };
-static_assert(sizeof(BgCollisionCheckResultArea) == 0x28);
+static_assert(sizeof(LineCheckResult) == 0x28, "LineCheckResult size mismatch");

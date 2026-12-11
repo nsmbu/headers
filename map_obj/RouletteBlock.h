@@ -1,7 +1,7 @@
 #pragma once
 
 #include <map_obj/ActorBlockBase.h>
-#include <enemy/EnemyBoyoMgr.h>
+#include <enemy/EnemyBoyonMgr.h>
 #include <graphics/AnimModel.h>
 #include <actor/Profile.h>
 
@@ -13,17 +13,17 @@ class RouletteBlock : public ActorBlockBase
     SEAD_RTTI_OVERRIDE(RouletteBlock, ActorBlockBase);
 
 protected:
-    class DrcTouchCB : public ActorCollisionDrcTouchCallback // vtbl Address: 0x10151534
+    class DrcTouchCB : public DrcTouchCallBack // vtbl Address: 0x10151534
     {
     public:
         // Address: 0x02879160
-        bool bcSetTouchNormal(BgCollision* bg_collision, const sead::Vector2f& pos) override;
+        bool bcSetTouchNormal(ObjBgBase* bg_collision, const sead::Vector2f& pos) override;
     };
     static_assert(sizeof(DrcTouchCB) == 4, "DrcTouchCB size mismatch");
 
 public:
     // Address: 0x02879078
-    RouletteBlock(const ActorCreateParam& param);
+    RouletteBlock(const ActorCreateParameter& param);
     // Address: 0x0287A0FC
     ~RouletteBlock() override { }
 
@@ -49,7 +49,7 @@ protected:
     void updateModel();
     /**
      * @brief Ran when the block is hit, and reads the texture animation frame in order to dispense proper contents.
-     * @details There's an `BlockCoinBase::Content[8]` array at `0x1015118C` for setting the block contents from the animation frame.
+     * @details There's an `BlockBase::Content[8]` array at `0x1015118C` for setting the block contents from the animation frame.
      * @par Address: 0x02879A94
      */
     void vf2DC() override;
@@ -60,9 +60,9 @@ public:
         return mTexAnim;
     }
 
-    FrameCtrl* getFrameCtrl() const
+    FrameControl* getFrameControl() const
     {
-        return mFrameCtrl;
+        return mFrameControl;
     }
 
     u32 getRouletteCountdown() const
@@ -87,13 +87,13 @@ public:
 
 public:
     // Address: 0x10151098
-    static const ActorCreateInfo cCreateInfo;
+    static const ActorData cCreateInfo;
 
 protected:
     AnimModel*               mModelActive;
     AnimModel*               mModelUsed;
     TexturePatternAnimation* mTexAnim;
-    FrameCtrl*               mFrameCtrl;
+    FrameControl*               mFrameControl;
     bool                     mAlreadyUsed;
     u32                      mRouletteCountdown; // resets to 9 at 0
     u8                       mRouletteRollIndex; // is indexed into array for texture pattern frame; values go 0.0, <CONTENT>, 1.0, 2.0
@@ -102,7 +102,7 @@ protected:
     u8                       _1cfc[4];
     u32                      _1d00;
     u32                      _1d04;
-    EnemyBoyoMgr*            mBoyoMgr;
+    EnemyBoyonMgr*            mBoyonMgr;
     DrcTouchCB               mDrcTouchCallback;
 };
 static_assert(sizeof(RouletteBlock) == 0x1D10, "RouletteBlock size mismatch");

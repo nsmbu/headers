@@ -3,6 +3,7 @@
 #include <container/seadListImpl.h>
 #include <heap/seadDisposer.h>
 #include <prim/seadRuntimeTypeInfo.h>
+#include <prim/seadSafeString.h>
 
 class ActorBase;
 class EventMgr;
@@ -19,7 +20,7 @@ public:
 
 public:
     // Address: 0x024A4AC8
-    EventBase();
+    EventBase(const sead::SafeString& = sead::SafeString::cEmptyString);
     // Address: 0x024A4B28
     virtual ~EventBase();
 
@@ -32,7 +33,7 @@ public:
     {
     }
 
-    virtual Result execute()
+    virtual Result calc()
     {
         return cResult_Keep;
     }
@@ -64,4 +65,4 @@ protected:
 
     friend class EventMgr;
 };
-static_assert(sizeof(EventBase) == 0x18);
+static_assert(sizeof(EventBase) == 0x18, "EventBase size mismatch");

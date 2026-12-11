@@ -1,39 +1,617 @@
 #pragma once
 
 #include <actor/Actor.h>
-#include <actor/AttentionLookat.h>
+#include <actor/AttentionInfo.h>
 #include <audio/GameAudio.h>
-#include <collision/ActorBgCollisionPlayerCheck.h>
-#include <effect/EffectObj.h>
-#include <effect/FollowEffect.h>
-#include <game/Quake.h>
-#include <map/NextGotoType.h>
-#include <player/HipdropExEffect.h>
-#include <player/PlayerDrcTouchCB.h>
+#include <collision/BgCollisionPlayer.h>
+#include <effect/LevelEffect.h>
+#include <effect/OneTimeEffect.h>
+#include <game/QuakeMgr.h>
+#include <map/NextGoTo.h>
+#include <player/HipAttackEffect.h>
+#include <player/PlayerDrcTouchCallback.h>
 #include <player/PlayerEnum.h>
 #include <player/PlayerGravityData.h>
 #include <player/PlayerKey.h>
 #include <player/PlayerSpeedData.h>
 #include <player/PlayerTurnData.h>
-#include <state/FStateMgr.h>
-#include <state/FStateVirtualID.h>
+#include <state/MStateMgr.h>
+#include <state/MStateVirtualID.h>
+#include <sound/SndObjectPlayer.h>
 
 #include <container/seadRingBuffer.h>
 #include <container/seadSafeArray.h>
 
+/*
+PlayerBase::getModel() const
+PlayerBase::getModelPtr() const
+
+PlayerBase::convertLoopPosX_(float)
+PlayerBase::calcPlayerSpeedXY()
+PlayerBase::updateLiftMoevAddSpeed_()
+PlayerBase::posMoveAnglePlayer_(sead::Vector3<float> const&)
+PlayerBase::setLiftMoveAddSpeed_(float, float)
+PlayerBase::posMoveAnglePenguin_(sead::Vector3<float> const&)
+PlayerBase::getPlayerInertiaSpeed() const
+
+PlayerBase::isEnableDelayHelpJump_() const
+PlayerBase::setDelayHelpJump_()
+PlayerBase::checkJump_(bool, PlayerBase::SetJumpSE)
+PlayerBase::checkJumpTrigger_()
+PlayerBase::calcTimerProc_()
+PlayerBase::getAnkleCenterPos(sead::Vector3<float>*) const
+PlayerBase::clearTreadCount()
+PlayerBase::calcTreadCount(int)
+PlayerBase::calcComboCount(int)
+
+PlayerBase::startShockWithCarryPlayer_(QuakeMgr::TypeShock)
+PlayerBase::startPatternRumble_(char const*)
+
+PlayerBase::getCreateCoinNum_(int)
+PlayerBase::createCoinBattleCoin(int)
+PlayerBase::createCoinBattleCoinByDown_(PlayerBase::CreateCoinType, Actor const*)
+PlayerBase::triggerShakeJumpAndAirJump() const
+
+PlayerBase::setNotJumpButtonSpinTimer_(int)
+PlayerBase::setPassingDown()
+PlayerBase::isOnPassingDown_()
+PlayerBase::resetPassingDown_()
+PlayerBase::isNextGotoForced() const
+PlayerBase::startDoorInDemo(Actor const*, PlayerBase::DoorType)
+PlayerBase::isWaitFrameCountMax_() const
+PlayerBase::setChangeStateThrow_()
+PlayerBase::isCarry() const
+PlayerBase::isLiftUp_() const
+PlayerBase::isCarryMamePlayer_() const
+PlayerBase::isLiftUpExceptMame_() const
+PlayerBase::isLookCamera() const
+PlayerBase::getGravityData_() const
+PlayerBase::getDelayJumpButtonGravityMaxFrame() const
+PlayerBase::getDelayJumpButtonGravityFrame() const
+PlayerBase::setDelayJumpButtonGravityStartFrame(unsigned int)
+PlayerBase::updateDelayJumpButtonGravityFrame()
+PlayerBase::validDelayJumpButtonGravity()
+PlayerBase::invalidDelayJumpButtonGravity()
+PlayerBase::isValidDelayJumpButtonGravity() const
+PlayerBase::onNonDispStarEffect_()
+
+
+
+PlayerBase::calcAttentionHeadAngle_()
+PlayerBase::searchPlayerFromBalloon_(sead::Vector2<float> const&) const
+PlayerBase::calcAttentionHeadAngleImpl_(sead::Vector2<float> const&, sead::BitFlag<unsigned int>, Angle)
+
+PlayerBase::updateCrossFootHistory_()
+PlayerBase::isCrossFootHistory_(int) const
+PlayerBase::clearBgCheckMoveInfo_()
+PlayerBase::clearBgCheckInfo_()
+PlayerBase::clearBgCheckInfoAreaIn_()
+
+PlayerBase::correctSideLimit_()
+PlayerBase::checkBgCross_()
+PlayerBase::checkWater_()
+PlayerBase::setBgDamageInfo_()
+PlayerBase::isWallJumpEnableBg_(Dir)
+
+PlayerBase::clearSinkSandSpeed_()
+
+PlayerBase::correctDisplaySideLimit_()
+PlayerBase::revSideLimitCommon_(float)
+PlayerBase::calcSideLimitMultL_(float)
+PlayerBase::calcSideLimitMultR_(float)
+PlayerBase::setSideLemitMode_()
+PlayerBase::getSakaAngleBySpeed_(float)
+PlayerBase::getSakaAngleByDir_(Dir)
+PlayerBase::getSakaUpDown_(Dir) const
+PlayerBase::setBgDamage_()
+PlayerBase::checkDisplayDamage_()
+PlayerBase::checkUnderDisplayDown_()
+PlayerBase::checkPressBg_()
+PlayerBase::checkDisplayOutDead_()
+PlayerBase::checkUpperDisplay_()
+PlayerBase::isDisplayDownPrivateCheck_()
+PlayerBase::setAreaOutDown_()
+PlayerBase::checkDisplayOutLR_Culling()
+PlayerBase::checkDisplayOutLR_Dead()
+PlayerBase::checkStandUpRoofOnLift_()
+PlayerBase::checkStandUpRoof_()
+PlayerBase::checkPlayerPressBgUD_()
+PlayerBase::checkPlayerPressBgLR_()
+PlayerBase::setPressObjBgList_(ObjBgBase const*)
+PlayerBase::requestSideViewPress()
+PlayerBase::clearPressObjBgList_()
+PlayerBase::isBgPressOwn(Actor const*)
+PlayerBase::setPressBgDamageImpl_(PlayerBase::DamageType)
+PlayerBase::isRideMoveLift() const
+PlayerBase::isRideUpperMoveLift() const
+PlayerBase::setLiftInertiaSpeed(float)
+PlayerBase::setLiftInertiaSpeedFromJump_()
+PlayerBase::setBcNoHitActor(Actor const*, int)
+PlayerBase::updateBcNoHitActor_()
+PlayerBase::calcJumpSpeedDownByFootBgHit_()
+PlayerBase::setWallObjBgCrossFlag_(Dir)
+PlayerBase::initCollision_(Collision::CollisionData const&, Collision::CollisionData const&, Collision::CollisionData const&, Collision::CollisionData const&)
+PlayerBase::releaseCcData_()
+PlayerBase::clearCcData_()
+PlayerBase::setCcAtBody_(Collision::Attack const&)
+PlayerBase::setCcAtKinoPeachHipAttack_()
+PlayerBase::setCcAtBody_(Collision::Xy const&, Collision::Xy const&, Collision::Attack const&)
+PlayerBase::setCcAtSpinLiftBody_(Collision::Xy const&, Collision::Xy const&, Collision::Attack const&)
+PlayerBase::setCcAtSlip_()
+PlayerBase::setCcAtPenguinSlip_()
+PlayerBase::setCcAtHipAttack_()
+PlayerBase::setCcAtCannon_()
+PlayerBase::setCcAtStar_()
+PlayerBase::entryCollisionImpl_()
+PlayerBase::isActionRevisionY_()
+PlayerBase::setCcPlayerRev_(Collision*, Collision*, float, Collision::RevisionKind)
+PlayerBase::setCarryObjBgPlayerRev_(float)
+PlayerBase::clearCcPlayerRev_()
+PlayerBase::calcCcPlayerRev_(float*)
+PlayerBase::getNoHitPlayer_() const
+PlayerBase::setNoHitPlayer_(PlayerBase const*, int)
+PlayerBase::updateNoHitPlayer_()
+PlayerBase::setPlayerSpeedHitEnemy(Collision const&, float)
+PlayerBase::isEnableStampPlayerJump(Collision*, Collision*)
+PlayerBase::checkCcStampPlayerJump(Collision*, Collision*)
+PlayerBase::setStampReduction(PlayerBase*)
+PlayerBase::setReductionScale()
+PlayerBase::setStampPlayerJump(bool, float)
+PlayerBase::initStampReduction_()
+PlayerBase::setStampReductionEffect_()
+PlayerBase::setReductionModeJumpDai_(int, int)
+PlayerBase::setReductionModeBoyon_()
+PlayerBase::calcReductionScale_()
+PlayerBase::getReductionModelScale_(sead::Vector3<float>*) const
+PlayerBase::getPlayerJumpDaiPos_(sead::Vector3<float>*)
+PlayerBase::changeDemoState_(StateID const&, int)
+PlayerBase::onDemo()
+PlayerBase::executeDemoState_()
+PlayerBase::onDemoStatus(DemoStatus::Type)
+PlayerBase::offDemoStatus(DemoStatus::Type)
+PlayerBase::resetDemoStatus()
+PlayerBase::isActiveDemoStatus() const
+PlayerBase::isActiveDemoStatus(DemoStatus::Type) const
+PlayerBase::isDemoActive() const
+PlayerBase::isDemoActiveExceptControl() const
+PlayerBase::isDemoActiveCalledNextGoto_() const
+PlayerBase::isDemoActiveOtherGoal_() const
+PlayerBase::isDemoActiveCalledNextGotoBlock_() const
+PlayerBase::isDemoActiveCalledGoal_() const
+PlayerBase::isDemoActiveOtherNextGoto_() const
+PlayerBase::onDemoStatusShadow()
+PlayerBase::offDemo()
+PlayerBase::isNextGotoPermission() const
+PlayerBase::isEnableDispOutCheck_()
+PlayerBase::setDesignatedWipePos_(sead::Vector3<float> const&)
+PlayerBase::initializeState_DemoNone()
+PlayerBase::finalizeState_DemoNone()
+PlayerBase::executeState_DemoNone()
+PlayerBase::initializeState_DemoSceneChange()
+PlayerBase::finalizeState_DemoSceneChange()
+PlayerBase::executeState_DemoSceneChange()
+PlayerBase::initializeState_DemoStartCount()
+PlayerBase::finalizeState_DemoStartCount()
+PlayerBase::executeState_DemoStartCount()
+PlayerBase::changeNormalAction_()
+PlayerBase::changeNextScene_(bool)
+PlayerBase::initializeState_DemoDoorOut()
+PlayerBase::finalizeState_DemoDoorOut()
+PlayerBase::executeState_DemoDoorOut()
+PlayerBase::initializeState_DemoDoorIn()
+PlayerBase::finalizeState_DemoDoorIn()
+PlayerBase::executeState_DemoDoorIn()
+PlayerBase::changeSceneNextGotoBlock(int, int, PlayerBase::NextGotoBlockType, bool)
+PlayerBase::initializeState_DemoNextGotoBlock()
+PlayerBase::finalizeState_DemoNextGotoBlock()
+PlayerBase::executeState_DemoNextGotoBlock()
+
+
+
+
+PlayerBase::areaIn(sead::Vector3<float> const&, NextGoTo::Kind, Dir)
+PlayerBase::clearVariableAreaIn_()
+PlayerBase::setAreaInInfo_(sead::Vector3<float> const&, Dir)
+PlayerBase::areaOut()
+PlayerBase::initializeState_DemoAreaIn()
+PlayerBase::requestEventSceneChangeAreaIn_()
+PlayerBase::executeState_DemoAreaIn()
+PlayerBase::setAreaInState_()
+PlayerBase::finalizeState_DemoAreaIn()
+PlayerBase::setAreaInActionNormal_(NextGoTo::Kind)
+PlayerBase::setAreaInActionDoor_(NextGoTo::Kind)
+PlayerBase::setAreaInActionDokan_(NextGoTo::Kind)
+PlayerBase::setAreaInActionFall_(NextGoTo::Kind)
+PlayerBase::setAreaInActionHipAttack_(NextGoTo::Kind)
+PlayerBase::setAreaInActionSlip_(NextGoTo::Kind)
+PlayerBase::setAreaInActionJump_(NextGoTo::Kind)
+PlayerBase::setAreaInActionVine_(NextGoTo::Kind)
+PlayerBase::setAreaInActionKokoopa_(NextGoTo::Kind)
+PlayerBase::setAreaInActionLastKoopa_(NextGoTo::Kind)
+PlayerBase::setAreaInActionWaterIntermittent_(NextGoTo::Kind)
+PlayerBase::setAreaInActionShortPlay_(NextGoTo::Kind)
+PlayerBase::setAreaInActionKoopaJr_(NextGoTo::Kind)
+PlayerBase::setAreaInActionTitle_(NextGoTo::Kind)
+PlayerBase::initializeState_DemoStartWait()
+PlayerBase::finalizeState_DemoStartWait()
+PlayerBase::executeState_DemoStartWait()
+PlayerBase::initializeState_DemoWait()
+PlayerBase::finalizeState_DemoWait()
+PlayerBase::executeState_DemoWait()
+PlayerBase::initializeState_DemoControl()
+PlayerBase::finalizeState_DemoControl()
+PlayerBase::executeState_DemoControl()
+PlayerBase::startControlDemo_(bool)
+PlayerBase::startControlDemoForcedLand_()
+PlayerBase::endControlDemo_()
+PlayerBase::checkControlDemoRequest_()
+PlayerBase::isControlDemoLand_()
+PlayerBase::setControlDemoPos(sead::Vector3<float> const&)
+PlayerBase::setControlDemoDir(Dir)
+PlayerBase::setControlDemoWait()
+PlayerBase::isControlDemoWait()
+PlayerBase::setControlDemoWalk(float, float)
+PlayerBase::isControlDemoWalk()
+PlayerBase::setControlDemoAnm(PlayerAnmLabel::AnmType, bool)
+PlayerBase::isControlDemoAnm(PlayerAnmLabel::AnmType) const
+PlayerBase::setControlDemoBossAnm(PlayerAnmLabel::DemoAnmType)
+PlayerBase::isControlDemoBossAnm(PlayerAnmLabel::DemoAnmType) const
+PlayerBase::setControlDemoEnemyCourse1UP()
+PlayerBase::initializeState_AnimePlay()
+PlayerBase::finalizeState_AnimePlay()
+PlayerBase::executeState_AnimePlay()
+PlayerBase::updateDemoAnmNormal_()
+PlayerBase::updateDemoAnmBossSetUp_()
+PlayerBase::updateDemoAnmBossGlad_()
+PlayerBase::updateDemoAnmBossAttention_()
+PlayerBase::updateDemoAnmBossKeyGet_()
+PlayerBase::updateDemoAnmLastKoopaGlad_()
+PlayerBase::updateDemoAnmBossKoopa_()
+PlayerBase::updateDemoAnmTitleLuigiSlip_()
+PlayerBase::updateDemoAnmStaffRollKimePose_()
+PlayerBase::updateDemoAnmStaffRollGladWait_()
+PlayerBase::updateDemoAnmEnemyCourse1UP_()
+PlayerBase::isDemoLandImpl_()
+PlayerBase::isBossDemoLand()
+PlayerBase::isTreasureBoxDemoLand()
+PlayerBase::isBossKoopaDemoLand()
+PlayerBase::getParamDokanInSpeedX_()
+PlayerBase::getParamDokanInWidthX_()
+PlayerBase::getParamDokanInMoveSpeed_()
+PlayerBase::getParamDokanWaitAnmFixFrame_()
+PlayerBase::isEnableDokanInStatusImpl_() const
+PlayerBase::setDokanInImpl_(int)
+PlayerBase::isEnableCheckDokan(PlayerBase::DokanDir)
+PlayerBase::checkUnitDokanImpl_(sead::Vector3<float>*, unsigned int*, PlayerBase::DokanDir)
+PlayerBase::checkDokanSideBg(sead::Vector3<float>*, PlayerBase::DokanDir)
+PlayerBase::getCheckPosDokanLR(BgCollisionData*)
+PlayerBase::setEnterPosImpl_(sead::Vector3<float>, PlayerBase::DokanDir)
+PlayerBase::checkUnitDokan_(PlayerBase::DokanDir)
+PlayerBase::setDemoDokanInAction_(unsigned int, PlayerBase::DokanDir)
+PlayerBase::setObjDokanIn(ObjBgBase*, sead::Vector3<float>&, int, PlayerBase::DokanDir)
+PlayerBase::getWaterDokanCenterOffset_(float)
+PlayerBase::moveDemoDokanX_(float, float)
+PlayerBase::moveDemoDokanY_(float, float)
+PlayerBase::initializeDemoDokanOutStateImpl_(PlayerBase::DokanDir)
+PlayerBase::finalizeDemoDokanOutState_()
+PlayerBase::executeDemoDokanOutState_()
+PlayerBase::setDokanInOutSE_()
+PlayerBase::updateDemoDokanOutMove_()
+PlayerBase::setTateDokanWaitAnm_(bool)
+PlayerBase::initializeState_DemoDokanOutU()
+PlayerBase::finalizeState_DemoDokanOutU()
+PlayerBase::executeState_DemoDokanOutU()
+PlayerBase::initializeState_DemoDokanOutD()
+PlayerBase::finalizeState_DemoDokanOutD()
+PlayerBase::executeState_DemoDokanOutD()
+PlayerBase::initializeDemoDokanOutLR_(PlayerBase::DokanDir)
+PlayerBase::initializeState_DemoDokanOutR()
+PlayerBase::finalizeState_DemoDokanOutR()
+PlayerBase::executeState_DemoDokanOutR()
+PlayerBase::initializeState_DemoDokanOutL()
+PlayerBase::finalizeState_DemoDokanOutL()
+PlayerBase::executeState_DemoDokanOutL()
+PlayerBase::initializeDemoDokanInStateImpl_()
+PlayerBase::finalizeDemoDokanInState_()
+PlayerBase::initializeDemoDokanInUD_(PlayerBase::DokanDir)
+PlayerBase::requestEventLastPlayer_()
+PlayerBase::executeDemoDokanInUD_()
+PlayerBase::initializeState_DemoDokanInU()
+PlayerBase::finalizeState_DemoDokanInU()
+PlayerBase::executeState_DemoDokanInU()
+PlayerBase::initializeState_DemoDokanInD()
+PlayerBase::finalizeState_DemoDokanInD()
+PlayerBase::executeState_DemoDokanInD()
+PlayerBase::initializeDemoDokanInLR_(PlayerBase::DokanDir)
+PlayerBase::executeDemoDokanInLR_()
+PlayerBase::initializeState_DemoDokanInL()
+PlayerBase::finalizeState_DemoDokanInL()
+PlayerBase::executeState_DemoDokanInL()
+PlayerBase::initializeState_DemoDokanInR()
+PlayerBase::finalizeState_DemoDokanInR()
+PlayerBase::executeState_DemoDokanInR()
+PlayerBase::addRollDokanMoveDist_(sead::Vector2<float>*)
+PlayerBase::initializeDemoDokanInObjImpl_()
+PlayerBase::initializeState_DemoDokanInObjUD()
+PlayerBase::finalizeState_DemoDokanInObjUD()
+PlayerBase::executeState_DemoDokanInObjUD()
+PlayerBase::initializeState_DemoDokanInObjLR()
+PlayerBase::finalizeState_DemoDokanInObjLR()
+PlayerBase::executeState_DemoDokanInObjLR()
+PlayerBase::isFlyDamage_(PlayerBase::DamageType)
+PlayerBase::setSlideDamage_(Actor const*)
+PlayerBase::setSlideDamage_(Dir, float, float)
+PlayerBase::initializeState_DemoDown()
+PlayerBase::finalizeState_DemoDown()
+PlayerBase::executeState_DemoDown()
+PlayerBase::setLaveDamageEffect_()
+PlayerBase::setPoisonDamageEffect_()
+PlayerBase::isEnableGoalDemo() const
+PlayerBase::isEnableGoalClearWall() const
+PlayerBase::setDemoGoalImpl_(sead::Vector2<float> const&, float, bool)
+PlayerBase::getCoinBattleGoalPoleBonus() const
+PlayerBase::setDemoGoalMode_(int, int)
+PlayerBase::initializeState_DemoGoal()
+PlayerBase::finalizeState_DemoGoal()
+PlayerBase::executeState_DemoGoal()
+PlayerBase::executeDemoGoalPole_()
+PlayerBase::executeDemoGoalJump_()
+PlayerBase::executeDemoGoalLandWait_()
+PlayerBase::executeDemoGoalKimePose_()
+PlayerBase::initGoalJump_()
+PlayerBase::calcGoalJump_()
+PlayerBase::getDemoGoalLandPos_()
+PlayerBase::getFrameToGround_(float, float, float)
+PlayerBase::initDemoKimePose_()
+PlayerBase::startKimePoseVoice_(PlayerBase::ClearPoseType)
+PlayerBase::restartNotGoalPlayerStatus_()
+PlayerBase::restartNotGoalPlayerImpl_()
+PlayerBase::setDemoGoalRingImpl_(bool)
+PlayerBase::isGoalRindDemoFinish()
+PlayerBase::changeSubjectState_(StateID const&)
+PlayerBase::reserveSubjectClear_()
+PlayerBase::updateChallengeMode_()
+PlayerBase::isProveSubjectResult_()
+PlayerBase::setSubjectResultInDemoDown_()
+PlayerBase::setLayoutSubjectResultInDemoDown()
+PlayerBase::initializeState_SubjectCheck()
+PlayerBase::finalizeState_SubjectCheck()
+PlayerBase::executeState_SubjectCheck()
+PlayerBase::checkSubjectLandWait_()
+PlayerBase::startSubjectDemoEvent_()
+PlayerBase::initializeState_SubjectLandWait()
+PlayerBase::finalizeState_SubjectLandWait()
+PlayerBase::executeState_SubjectLandWait()
+PlayerBase::setStartSubjectSucceceDemo()
+PlayerBase::initializeState_SubjectResultGoalDemo()
+PlayerBase::finalizeState_SubjectResultGoalDemo()
+PlayerBase::executeState_SubjectResultGoalDemo()
+PlayerBase::initializeState_SubjectResultDemo()
+PlayerBase::finalizeState_SubjectResultDemo()
+PlayerBase::executeState_SubjectResultDemo()
+PlayerBase::initializeState_SubjectPreDownDemo()
+PlayerBase::finalizeState_SubjectPreDownDemo()
+PlayerBase::executeState_SubjectPreDownDemo()
+PlayerBase::initializeState_DemoSubjectGlad()
+PlayerBase::finalizeState_DemoSubjectGlad()
+PlayerBase::executeState_DemoSubjectGlad()
+PlayerBase::initializeState_DemoSubjectGladAir()
+PlayerBase::finalizeState_DemoSubjectGladAir()
+PlayerBase::executeState_DemoSubjectGladAir()
+PlayerBase::initializeState_DemoFailureSad()
+PlayerBase::finalizeState_DemoFailureSad()
+PlayerBase::executeState_DemoFailureSad()
+PlayerBase::setHipAttackLandEffect_()
+PlayerBase::followHipAttackLandEffect_()
+PlayerBase::setHipAttackLandEffectEx()
+PlayerBase::setVsPlHipAttackEffect()
+PlayerBase::setHipAttackDropEffect_()
+PlayerBase::setSlipSmokeEffect_()
+PlayerBase::setSlipOnWaterEffect_(LevelEffect&)
+PlayerBase::setTurnSmokeEffect_(bool)
+PlayerBase::fadeOutTurnEffect_()
+PlayerBase::setRunFootEffect_()
+PlayerBase::setStartJumpEffect_(bool)
+PlayerBase::setSandJumpEffect_()
+PlayerBase::setNormalLandSmokeEffect_()
+PlayerBase::setSandEffect_()
+PlayerBase::setLandJumpEffect_()
+PlayerBase::setWaterFunsuiEffect_(bool)
+PlayerBase::updateWaterFunsuiEffect_()
+PlayerBase::setWaterWaveInEffect_(sead::Vector3<float>&, bool)
+PlayerBase::setWaterWaveOutEffect_(sead::Vector3<float>&, bool)
+PlayerBase::updateWaterWaveEffect_()
+PlayerBase::setHipAttackAttackStartImpl_()
+PlayerBase::setHipAttackAttackFall_()
+PlayerBase::setHipAttackStandNormal_()
+PlayerBase::setHipAttackStandNormalEndImpl_()
+PlayerBase::setHipAttackToStoop_()
+PlayerBase::updateHipAttackReady_()
+PlayerBase::updateHipAttackAttackStart_()
+PlayerBase::updateHipAttackAttackFall_()
+PlayerBase::setHipAttackLandSE_()
+PlayerBase::updateHipAttackGround_()
+PlayerBase::updateHipAttackStandNormal_()
+PlayerBase::updateHipAttackStandNormalEnd_()
+PlayerBase::updateHipAttackToStoop_()
+PlayerBase::initializeState_HipAttack()
+PlayerBase::finalizeState_HipAttack()
+PlayerBase::executeState_HipAttack()
+PlayerBase::updateHipAttackOnEnemy_()
+PlayerBase::setHipAttackOnEnemyPos_(sead::Vector3<float> const&)
+PlayerBase::updateHipAttackEffectMode_()
+PlayerBase::setFluffyJump(float, float)
+PlayerBase::setJumpSpeedY_()
+PlayerBase::getJumpSpeedY_()
+PlayerBase::initializeState_Jump()
+PlayerBase::executeState_Jump()
+PlayerBase::finalizeState_Jump()
+PlayerBase::initializeState_Land()
+PlayerBase::finalizeState_Land()
+PlayerBase::executeState_Land()
+PlayerBase::initializeState_CrouchJump()
+PlayerBase::finalizeState_CrouchJump()
+PlayerBase::executeState_CrouchJump()
+PlayerBase::initializeState_Fall()
+PlayerBase::finalizeState_Fall()
+PlayerBase::executeState_Fall()
+PlayerBase::setStandAroundJump(float, float)
+PlayerBase::setStandAroundJumpImpl_()
+PlayerBase::setQuakeStandAroundJump_()
+PlayerBase::initializeState_StandAroundJump()
+PlayerBase::finalizeState_StandAroundJump()
+PlayerBase::executeState_StandAroundJump()
+PlayerBase::setObjJumpDai()
+PlayerBase::initializeState_ObjJumpDai()
+PlayerBase::finalizeState_ObjJumpDai()
+PlayerBase::executeState_ObjJumpDai()
+PlayerBase::getRidePlayerJumpdaiPtr_() const
+PlayerBase::setPlayerJumpDai_(PlayerBase const*)
+PlayerBase::setPlayerJumpDaiPos_()
+PlayerBase::initializeState_PlayerJumpDai()
+PlayerBase::finalizeState_PlayerJumpDai()
+PlayerBase::executeState_PlayerJumpDai()
+PlayerBase::getSakaAngleTypePow_(Dir) const
+PlayerBase::getSakaMaxSpeedRatio_(Dir) const
+PlayerBase::getSakaStopAccele_(Dir) const
+PlayerBase::getSakaMoveAccele_(Dir) const
+PlayerBase::getIceSakaSlipOffSpeed_() const
+PlayerBase::setAirPower_()
+PlayerBase::setPowerBase_()
+PlayerBase::setGroundPower_()
+PlayerBase::setMaxFallSpeedBase_()
+PlayerBase::setGravityBase_()
+PlayerBase::setJumpGravity_()
+PlayerBase::setFluffyJumpGravity_()
+PlayerBase::setButtonJumpGravity_()
+PlayerBase::setNormalJumpGravity_()
+PlayerBase::setSandMoveSpeed_()
+PlayerBase::setMoveSpeed_()
+PlayerBase::getPowerChangeType_(bool) const
+PlayerBase::setSimpleMoveSpeed_()
+PlayerBase::setSlipPower_()
+PlayerBase::changeIcePower_(bool)
+PlayerBase::setNormalPower_()
+PlayerBase::getPlayerAccData_(PlayerAccData*) const
+PlayerBase::getPlayerTurnAccData_(PlayerTurnAccData*) const
+PlayerBase::setScrollAddSpeed_()
+PlayerBase::initializeState_Slip()
+PlayerBase::getSlipMaxSpeedF_() const
+PlayerBase::finalizeState_Slip()
+PlayerBase::executeState_Slip()
+PlayerBase::isSlipEndKey_() const
+PlayerBase::changeActionSlipEnd_(PlayerBase::AnmBlend)
+PlayerBase::slipActionMove_(bool)
+PlayerBase::checkForcedSlip_()
+PlayerBase::checkCrouchSlip_()
+PlayerBase::setSlipActionToEnd_(bool)
+PlayerBase::setSlipActionViewLimitEnd_()
+PlayerBase::isSakaReverse_() const
+PlayerBase::setSlipActionEnd_()
+PlayerBase::setSlipActionToStoop_()
+PlayerBase::setPressDamagePenguinSlide_()
+PlayerBase::isSoundOff_(PlayerBase::SoundOffCheck)
+PlayerBase::startSoundPlayer(char const*, PlayerBase::SoundOffCheck, StartSoundParams*)
+PlayerBase::startSoundPlayer(char const*, short, PlayerBase::SoundOffCheck, StartSoundParams*)
+PlayerBase::holdSoundPlayer(char const*, PlayerBase::SoundOffCheck)
+PlayerBase::holdSoundPlayer(char const*, short, PlayerBase::SoundOffCheck, StartSoundParams*)
+PlayerBase::startVoicePlayer(SndObjctPly::ESnd_C_Voice, PlayerBase::SoundOffCheck)
+PlayerBase::holdVoicePlayer(SndObjctPly::ESnd_C_Voice, PlayerBase::SoundOffCheck)
+PlayerBase::startFootSoundPlayer_(char const*, StartSoundParams*)
+PlayerBase::stopMissSpinSound_(int)
+PlayerBase::stopSound(char const*, int)
+PlayerBase::setItemCompleteVoice()
+PlayerBase::setHeadHitSound_()
+PlayerBase::setFootSound_()
+PlayerBase::setFootSoundImpl_(PlayerBase::FootAttr)
+PlayerBase::setLandSE_()
+PlayerBase::setSlipSE_()
+PlayerBase::setTurnSmokeSE_()
+PlayerBase::changeState(StateID const&, int)
+PlayerBase::changeStateBase_(StateID const&, int, PlayerBase::JumpInfo const*)
+PlayerBase::changeState(StateID const&, PlayerBase::JumpInfo const*)
+PlayerBase::executeState()
+PlayerBase::getMukiAngle(Dir) const
+PlayerBase::turnAngle_()
+PlayerBase::addCalcAngleY_(Angle const&, float)
+PlayerBase::getBesideMukiAngle_(Dir)
+PlayerBase::turnBesideAngle_(Dir)
+PlayerBase::initializeState_None()
+PlayerBase::executeState_None()
+PlayerBase::finalizeState_None()
+PlayerBase::initWalkAction_MoveBase(PlayerBase::AnmBlend)
+PlayerBase::updateWalkAction_MoveBase()
+PlayerBase::calcSpeedOnIceLift_()
+PlayerBase::calcAccOnIceLift_()
+PlayerBase::initializeState_Walk()
+PlayerBase::executeState_Walk()
+PlayerBase::finalizeState_Walk()
+PlayerBase::checkTurnState_()
+PlayerBase::setTurnStateEnd_()
+PlayerBase::initializeState_Turn()
+PlayerBase::finalizeState_Turn()
+PlayerBase::executeState_Turn()
+PlayerBase::initializeState_Crouch()
+PlayerBase::finalizeState_Crouch()
+PlayerBase::executeState_Crouch()
+PlayerBase::setCrouchAnmImpl_()
+PlayerBase::setCrouchInitSpeed_()
+PlayerBase::setCrouchSmokeEffect_()
+PlayerBase::checkCrouchEnd_()
+PlayerBase::setCrouchJumpStart_()
+PlayerBase::setCrouchJumpInitSpeed_()
+PlayerBase::setFunsui(PlayerBase::FunsuiType)
+PlayerBase::updateFunsuiPos(float, float)
+PlayerBase::releaseFunsui(float)
+PlayerBase::isFunsuiAction()
+PlayerBase::initializeState_Funsui()
+PlayerBase::finalizeState_Funsui()
+PlayerBase::executeState_Funsui()
+PlayerBase::initializeState_Swim()
+PlayerBase::finalizeState_Swim()
+PlayerBase::executeState_Swim()
+PlayerBase::getRideCloudPtr_() const
+PlayerBase::initializeState_Cloud()
+PlayerBase::finalizeState_Cloud()
+PlayerBase::cancelCloudOn()
+PlayerBase::executeState_Cloud()
+PlayerBase::setCloudOn(Actor const*)
+PlayerBase::getCloudPos(sead::Vector3<float>*)
+PlayerBase::updateCloudMove_()
+PlayerBase::getRideChibiYoshiBubblePtr_() const
+PlayerBase::setChibiYoshiBubbleIn(Actor const*)
+PlayerBase::initializeState_ChibiYoshiBubble()
+PlayerBase::finalizeState_ChibiYoshiBubble()
+PlayerBase::executeState_ChibiYoshiBubble()
+PlayerBase::updateChibiYoshiBubbleMove_()
+
+PlayerBase::cDirSpeed
+PlayerBase::cJumpSpeed
+PlayerBase::cWaterJumpSpeed
+PlayerBase::cWaterJumpSpeedSand
+PlayerBase::cMaxFallSpeed
+PlayerBase::cLandingMaxFallSpeed
+PlayerBase::cBrakePowerUpRate
+PlayerBase::cWaterCrouchAnmSpeed
+PlayerBase::checkBgCross_()::cBgWallResult
+PlayerBase::setWallObjBgCrossFlag_(Dir)::cResultWallObjBg
+PlayerBase::setWallObjBgCrossFlag_(Dir)::cBgCrossFlag
+PlayerBase::setWallObjBgCrossFlag_(Dir)::cBgCrossCarryFlag
+*/
+
 #define PLAYER_JUMP_SPEED (3.628f)
 
-struct PlayerBgPointHIO
+struct PlayerBgPointData
 {
-    ActorBgCollisionCheck::Sensor   sensor_foot;
-    ActorBgCollisionCheck::Sensor   sensor_head;
-    ActorBgCollisionCheck::Sensor   sensor_wall;
+    BgCollisionData collision_foot;
+    BgCollisionData collision_head;
+    BgCollisionData collision_wall;
 };
-static_assert(sizeof(PlayerBgPointHIO) == 0x24);
+static_assert(sizeof(PlayerBgPointData) == 0x24, "PlayerBgPointData");
 
-class   ActorBoxBgCollision;
-class   PlayerModelBase;
-class   PlayerModelBaseMgr;
+class RectangleObjBg;
+class PlayerModelBase;
+class PlayerModelBaseMgr;
 
 // vtbl Address: 0x10166E84
 class PlayerBase : public Actor
@@ -47,6 +625,8 @@ public:
     static const f32 cFireShootFrame;
 
 public:
+    // TODO: come back to all this later, yeesh
+
     enum DamageType
     {
         cDamageType_Hit = 0, 
@@ -972,8 +1552,20 @@ public:
         cStartSoundType_DisableInEnding
     };
 
+public: //!! confirmed ones:
+    enum MaskPosType
+    {
+        
+    };
+
+    enum BgPointKind
+    {
+        
+    };
+
+public:
     // Address: 0x10166E60
-    static const f32 cDirSpeed[cDirType_NumX];
+    static const f32 cDirSpeed[cDir_NumX];
     /**
      * @brief 3.628f
      * @par Address: 0x10166E68
@@ -1017,11 +1609,10 @@ public:
     // ------------------------------------ PlayerBase.cpp (1) ------------------------------------ //
 
     // Address: 0x028F23C0
-    PlayerBase(const ActorCreateParam& param);
+    PlayerBase(const ActorCreateParameter& param);
     // Address: 0x028F2CA8
-    virtual ~PlayerBase();
+    ~PlayerBase() override;
 
-protected:
     // Address: 0x028F2E78
     Result create() override;
     // Address: 0x028F2F0C
@@ -1034,113 +1625,110 @@ protected:
     bool preDraw() override;
 
     // Address: 0x028F372C
-    void blockHitInit_() override;
+    void blockHitInit() override;
 
 public:
-    ActorBgCollisionCheck* getBgCheck() override
+    const BgCollision* getBcConstPtr() const override
     {
-        return &mBgCheckPlayer;
+        return &mBgCollisionPlayer;
     }
 
     // Address: 0x028F376C
-    void setDrawTypeInDistantView();
+    void onPerspective();
     // Address: 0x028F3778
-    void resetDrawType();
+    void offPerspective();
 
     // Address: 0x028F3784
-    bool isKinopio() const;
+    bool isPlayerTypeKinopio() const;
     // Address: 0x028F37A8
-    bool isTotten() const;
+    bool isPlayerTypeTotten() const;
 
     // Address: 0x028F37BC
-    bool isMameAction();
+    bool isMameAction() const;
 
     // Address: 0x028F3820
-    sead::Vector3f* getHeadTopPosP();
+    const sead::Vector3f& getHeadTopPos() const;
     // Address: 0x028F3844
-    sead::Vector3f* getHeadPosP();
-
-    const sead::Vector3f& getLookatPos() const
-    {
-        return *const_cast<PlayerBase*>(this)->getHeadPosP();
-    }
+    const sead::Vector3f& getEyePos() const;
 
     virtual void executeMain() = 0;
-    virtual void executeLastPlayer() = 0;
-    virtual void executeLastAll() = 0;
+    virtual void calcModel_() = 0;
+    virtual void calcAfterCollision() = 0;
 
-    virtual void setPlayerMode(PlayerMode mode, bool temporary)
+    // Address: 0x028F520C
+    virtual void setMode(PlayerMode mode, bool temporary)
     {
-        setPlayerModeImpl(mode, temporary);
+        setModeImpl_(mode, temporary);
     }
 
-    virtual void setPlayerModeImpl(PlayerMode mode, bool temporary) = 0;
+    virtual void setModeImpl_(PlayerMode mode, bool temporary) = 0;
 
-    virtual bool isEnableRDashLuigiPhysics() const
+    virtual bool isRDashLuigiAction_() const
     {
         return false;
     }
 
-    PlayerTallType getTallType()
+    PlayerTallType getTallType() const
     {
-        return getTallType(mMode);
+        return getTallType_(mMode);
     }
 
-    virtual PlayerTallType getTallType(PlayerMode mode) = 0;
+    virtual PlayerTallType getTallType_(PlayerMode mode) const = 0;
 
-    virtual void getMaskPos(sead::Vector3f& pos) = 0;
-    virtual void getMaskCaveCheckPos(sead::Vector3f* pos, f32* y_offset) = 0;
+    virtual void getMaskPos(sead::Vector3f* pos) const = 0;
+    virtual void getMaskCheckPos(sead::Vector3f* pos, f32* y_offset) const = 0;
 
     // Address: 0x028F3854
-    virtual bool vf154();
+    virtual bool isMaskDraw() const;
 
     // Address: 0x028F389C
-    void setMaskPosInterpType(s32 src_type);
+    void setMaskPosType_(MaskPosType src_type);
 
     // Address: 0x028F31C0
-    void calcMaskPos();
+    void updateMaskPosBase_();
 
     // Address: 0x028F38AC
-    void dokanAdjustMaskPos(sead::Vector3f& mask_pos);
+    void limitMaskPosImpl_(sead::Vector3f* mask_pos) const;
 
     // Address: 0x028F3948
     bool checkRideActor(PlayerBase* player_other);
     // Address: 0x028F3978
     void setRideNat(f32 value);
     // Address: 0x028F398C
-    void updateRideNat();
+    void updateRideNat_();
 
     // Address: 0x028F39E4
     void onFollowMameKuribo();
     // Address: 0x028F31A0
     void clearFollowMameKuribo();
     // Address: 0x028F3A00
-    s32 getFollowMameKuribo();
+    s32 getFollowMameKuribo() const;
     // Address: 0x028F3A08
-    s32 getFollowMameKuriboSpeedType();
+    s32 getFollowMameKuriboRate_();
     // Address: 0x028F3A44
-    f32 getFollowMameKuriboSpeedScaleX();
+    f32 getMameKuriboSpeedRate_();
     // Address: 0x028F3A94
-    f32 getFollowMameKuriboSpeedScaleY();
+    f32 getMameKuriboJumpRate_();
 
     // ------------------------------------ PlayerBaseBg.cpp (1) ------------------------------------ //
 
     // Address: 0x028F6274
-    BgAttr getFootBgAttr(BgUnitCode::Attr attr);
+    BgAttr changeUnitAttrToFootAttr_(UtAttr attr);
 
     // Address: 0x028F684C
-    void postBgCrossBase();
+    void postBgCross_();
     // Address: 0x028F6298
-    bool checkLedge();
+    bool checkTearThroughDentBg_();
     // Address: 0x028F658C
-    bool vsPlayerCarryPush();
+    bool updateCarryObjBgPlayerRev_();
 
     // Address: 0x028F6B04
-    void setBcSensorFlagsBase();
+    void setBgCollisionStatusImpl_();
 
     // Address: 0x028F77B4
-    void bgCheck(bool side_view_check);
+    void bgCheck_(bool side_view_check);
 
+    //! WHICH IS WHICH?
     // Address: 0x028F86AC
     void clearBgAndSakaAngle();
     // Address: 0x028F6CD4
@@ -1149,10 +1737,10 @@ public:
     void clearBgSpeed();
 
     // Address: 0x028F71C0
-    bool checkOnHDokan(const u64& bc_data); // See BgUnitCode
+    bool isYokoDokanUnit_(const u64& bc_data) const;
 
     // Address: 0x028F7204
-    bool checkSinkSand();
+    bool checkSinkSand_();
 
     bool isOnSinkSand()
     {
@@ -1160,51 +1748,52 @@ public:
     }
 
     // Address: 0x028F730C
-    bool checkBgWall(DirType dir);
+    bool checkBgWall(Dir dir); //! what?
 
     // Address: 0x028F73F4
-    f32 getWaterCheckPosY();
+    f32 getWaterCheckPosY_() const;
     // Address: 0x028F73B4
-    f32 getWaterOffsetY();
+    f32 getWaterCheckOffsetY_() const;
 
     // Address: 0x028F7428
-    void checkWater();
+    void checkWater_();
 
-    virtual const PlayerBgPointHIO* getBgPointData() = 0;
+    virtual const PlayerBgPointData* getBgPointData_(/* //TODO: PlayerMode mode, BgPointKind kind ?? */) const = 0;
 
-    const ActorBgCollisionCheck::Sensor* getHeadBgPointData()
+    const BgCollisionData* getHeadBgPointData()
     {
-        return &getBgPointData()->sensor_head;
+        return &getBgPointData_()->collision_head;
     }
 
-    const ActorBgCollisionCheck::Sensor* getWallBgPointData()
+    const BgCollisionData* getWallBgPointData()
     {
-        return &getBgPointData()->sensor_wall;
+        return &getBgPointData_()->collision_wall;
     }
 
-    const ActorBgCollisionCheck::Sensor* getFootBgPointData()
+    const BgCollisionData* getFootBgPointData()
     {
-        return &getBgPointData()->sensor_foot;
+        return &getBgPointData_()->collision_foot;
     }
 
-    virtual f32 getStandHeadBgPointY() = 0;
+    virtual f32 getStandHeadBgPointY_() const = 0;
 
     // Address: 0x028F86EC
-    bool isSlipSaka();
-
-private:
-    inline void checkBgCross_();
-    inline void checkCarryObjBgCarried_(const ActorBgCollisionCheck::Output& output, DirType dir);
+    bool isSlipSaka_() const;
+    
+protected:
+    inline void checkBgCross_(); //! what?
+    inline void checkCarryObjBgCarried_(const BgCollision::Output& output, Dir dir); //! what?
 
 public:
-    virtual void checkBgCrossSub() = 0;
+    virtual void checkBgCrossSub_() = 0;
     virtual void postBgCross() = 0;
 
     // Address: 0x028F872C
-    bool checkBGCrossWall(DirType dir);
-
+    bool checkBGCrossWall(Dir dir); //! what?
+    
+    // !! <-- progress indicator.
     // Address: 0x028F8760
-    bool checkOldBgCrossFoot(s32 frame_cnt);
+    bool isCrossFootHistory_(s32 frame_cnt);
 
     virtual void clearJumpActionInfo() = 0;
 
@@ -1212,11 +1801,11 @@ public:
     void setJumpSandSinkRate();
 
     // Address: 0x028F87C8
-    Angle getSakaAngle(DirType dir);
+    Angle getSakaAngle(Dir dir);
     // Address: 0x028F716C
     Angle getSakaAngleBySpeed(f32 speed_F);
     // Address: 0x028F8804
-    SakaUpDown getSakaUpDown(DirType dir);
+    SakaUpDown getSakaUpDown(Dir dir);
 
     Angle getSakaAngle()
     {
@@ -1250,7 +1839,7 @@ public:
     // Address: 0x028F6EA8
     void calcSideLimitMultR(f32 x);
 
-private:
+protected:
     inline bool checkDispSideLemit_();
 
 public:
@@ -1271,7 +1860,7 @@ public:
     // ------------------------------------ PlayerBaseCc.cpp ------------------------------------ //
 
     // Address: 0x028F9858
-    virtual void initCollision(const ActorCollisionCheck::CollisionData& cc_data_react, const ActorCollisionCheck::CollisionData& cc_data_attack);
+    virtual void initCollision(const Collision::CollisionData& cc_data_react, const Collision::CollisionData& cc_data_attack);
     // Address: 0x028F98FC
     virtual void releaseCcData();
     // Address: 0x028F9A78
@@ -1283,10 +1872,10 @@ public:
     virtual bool vf19C() = 0;
 
     // Address: 0x028F9CC8
-    void setCcAt(const ActorCollisionCheck::Vec2& center_offset, const ActorCollisionCheck::Vec2& half_size, const ActorCollisionCheck::Attack& attack);
+    void setCcAt(const Collision::Xy& center_offset, const Collision::Xy& radius, const Collision::Attack& attack);
 
     // Address: 0x028F9D1C
-    void setCcAtBody(const ActorCollisionCheck::Attack& attack);
+    void setCcAtBody(const Collision::Attack& attack);
     // Address: 0x028F9D2C
     void setCcAtSlip();
     // Address: 0x028F9D58
@@ -1301,7 +1890,7 @@ public:
     // Address: 0x028F9E48
     bool isActionRevisionY();
     // Address: 0x028F9E6C
-    void setCcPlayerRevY(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other, f32 scale, ActorCollisionCheck::Kind kind);
+    void setCcPlayerRevY(Collision* cc_self, Collision* cc_other, f32 scale, Collision::Kind kind);
     // Address: 0x028FA0DC
     void setCcPlayerRevParam(f32 param);
     // Address: 0x028FA108
@@ -1317,9 +1906,9 @@ public:
     const PlayerBase* getNoHitPlayer();
 
     // Address: 0x028FA350
-    bool isEnableStamp(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other);
+    bool isEnableStamp(Collision* cc_self, Collision* cc_other);
     // Address: 0x028FA3E0
-    bool isEnableStampPlayerJump(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other);
+    bool isEnableStampPlayerJump(Collision* cc_self, Collision* cc_other);
 
     // Address: 0x028FA590
     void setStampReduction(PlayerBase* player_other);
@@ -1399,7 +1988,7 @@ public:
     // Address: 0x028F8F18
     bool checkPressBg();
 
-private:
+protected:
     inline void underOverCheck_();
 
     // Address: 0x028F8CD8
@@ -1407,20 +1996,20 @@ private:
     // Address: 0x028F8D88
     bool checkPressBgLR_();
     // Address: 0x028F8C80
-    void setPressBgCollision_(const BgCollision* bg_collision);
+    void setPressBgCollision_(const ObjBgBase* bg_collision);
 
 public:
     // ------------------------------------ PlayerBaseDemoCreate.cpp ------------------------------------ //
 
     // Address: 0x028FD318
-    virtual void setCreate(const sead::Vector3f& pos, NextGotoType next_goto_type, DirType dir);
+    virtual void setCreate(const sead::Vector3f& pos, NextGoTo::Kind next_goto_type, Dir dir);
     // Address: 0x028FD394
     virtual void reset();
     // Address: 0x028FD424
     void resetBg();
 
     // Address: 0x028FD4C0
-    void setPosAndDir(const sead::Vector3f& pos, DirType dir);
+    void setPosAndDir(const sead::Vector3f& pos, Dir dir);
 
     // Address: 0x028FD588
     void stopCreateOther();
@@ -1428,38 +2017,38 @@ public:
     // Address: 0x028FD5B0
     void executeDemoCreate();
 
-private:
-    inline void setCreateAction_(NextGotoType next_goto_type);
+protected:
+    inline void setCreateAction_(NextGoTo::Kind next_goto_type);
 
 public:
     // Address: 0x028FD684
-    virtual void initialNormal(NextGotoType next_goto_type);
+    virtual void initialNormal(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD4C
-    virtual void initialDoor(NextGotoType next_goto_type);
+    virtual void initialDoor(NextGoTo::Kind next_goto_type);
     // Address: 0x028FD6D0
-    virtual void initialDokan(NextGotoType next_goto_type);
+    virtual void initialDokan(NextGoTo::Kind next_goto_type);
     // Address: 0x028FD7B4
-    virtual void initialFall(NextGotoType next_goto_type);
+    virtual void initialFall(NextGoTo::Kind next_goto_type);
     // Address: 0x028FD800
-    virtual void initialHipAttack(NextGotoType next_goto_type);
+    virtual void initialHipAttack(NextGoTo::Kind next_goto_type);
     // Address: 0x028FD84C
-    virtual void initialSlip(NextGotoType next_goto_type);
+    virtual void initialSlip(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD50
-    virtual void initialJump(NextGotoType next_goto_type);
+    virtual void initialJump(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD54
-    virtual void initialVine(NextGotoType next_goto_type);
+    virtual void initialVine(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD58
-    virtual void initialShiroBoss(NextGotoType next_goto_type);
+    virtual void initialShiroBoss(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD5C
-    virtual void initialFinalBoss(NextGotoType next_goto_type);
+    virtual void initialFinalBoss(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD60
-    virtual void initialUnk10(NextGotoType next_goto_type);
+    virtual void initialUnk10(NextGoTo::Kind next_goto_type);
     // Address: 0x028FD8A4
-    virtual void initialUnk27(NextGotoType next_goto_type);
+    virtual void initialUnk27(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD64
-    virtual void initialBoxingKoopaJr(NextGotoType next_goto_type);
+    virtual void initialBoxingKoopaJr(NextGoTo::Kind next_goto_type);
     // Address: 0x028FDD68
-    virtual void initialTitle(NextGotoType next_goto_type);
+    virtual void initialTitle(NextGoTo::Kind next_goto_type);
 
     // ------------------------------------ PlayerBaseDemo.cpp (1) ------------------------------------ //
 
@@ -1611,7 +2200,7 @@ public:
     // Address: 0x029006AC
     void setControlDemoPos(const sead::Vector3f& pos);
     // Address: 0x029007C8
-    void setControlDemoDir(DirType dir);
+    void setControlDemoDir(Dir dir);
 
     // Address: 0x0290087C
     void setControlDemoWait();
@@ -1658,9 +2247,9 @@ public:
         mSpeed.x = 0.0f;
         mSpeedF = 0.0f;
         if (mPos.x >= box.getPos().x)
-            setControlDemoDir(cDirType_Left);
+            setControlDemoDir(cDir_Left);
         else
-            setControlDemoDir(cDirType_Right);
+            setControlDemoDir(cDir_Right);
     }
 
     // Address: 0x02900CC0
@@ -1790,7 +2379,7 @@ public:
     virtual bool updateDemoKimePose(ClearType clear_type) = 0;
     virtual void finDemoKimePose() = 0;
 
-private:
+protected:
     inline void initGoalJump_(const sead::Vector3f& pos, f32 jump_speed);
 
 public:
@@ -1817,13 +2406,13 @@ public:
     bool dokanMoveOut();
 
     // Address: 0x028FF6A8
-    void setObjDokanIn(ActorBoxBgCollision* bg_collision, const sead::Vector3f& pos, s32 dst_next_goto_no, DokanDir dir);
+    void setObjDokanIn(RectangleObjBg* bg_collision, const sead::Vector3f& pos, s32 dst_next_goto_no, DokanDir dir);
 
     // Address: 0x028FF744
     CheckBgDokanInUDRes checkBgDokanInUD(sead::Vector3f* pos, DokanDir dir);
 
     // Address: 0x028FF97C
-    void getDokanInLRWallBgPointData(ActorBgCollisionCheck::Sensor* sensor);
+    void getDokanInLRWallBgPointData(BgCollisionData* collision);
 
     // Address: 0x028FFA48
     bool checkButtonDokanIn(DokanDir dir);
@@ -1847,7 +2436,7 @@ public:
     bool setDokanInNextGoto(s32 dst_next_goto_no);
 
     virtual f32 vf584() = 0;
-    virtual void getDokanWallBgPointData(ActorBgCollisionCheck::Sensor* sensor) = 0;
+    virtual void getDokanWallBgPointData(BgCollisionData* sensor) = 0;
 
     // Address: 0x02900088
     virtual void setDokanWaitAnm(bool move_in);
@@ -1881,7 +2470,7 @@ public:
     // Address: 0x028FF348
     void endDemoInDokan();
 
-private:
+protected:
     inline void initDemoInDokanUD_(DokanDir dir);
 
 public:
@@ -2100,7 +2689,7 @@ public:
     virtual bool setHipAttackOnEnemy(const sead::Vector3f& target_pos) = 0;
     virtual void setHipBlockBreak() = 0;
 
-private:
+protected:
     inline void setHipAttack_Ready_();
 
 public:
@@ -2166,7 +2755,7 @@ public:
 
     virtual bool setHipAttackToKaniHangAction() = 0;
 
-    virtual bool vf7F4(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) = 0;
+    virtual bool vf7F4(Collision* cc_self, Collision* cc_other) = 0;
 
     // Address: 0x02907420
     bool setFunsui(FunsuiType type);
@@ -2212,7 +2801,7 @@ public:
     bool turnAngle();
 
     // Address: 0x02907AA4
-    bool turnBesideAngle(DirType dir);
+    bool turnBesideAngle(Dir dir);
 
     bool turnBesideAngle()
     {
@@ -2220,7 +2809,7 @@ public:
     }
 
     // Address: 0x029065F0
-    Angle getMukiAngle(DirType dir);
+    Angle getMukiAngle(Dir dir);
 
     Angle getMukiAngle()
     {
@@ -2228,7 +2817,7 @@ public:
     }
 
     // Address: 0x02907A60
-    Angle getBesideMukiAngle(DirType dir);
+    Angle getBesideMukiAngle(Dir dir);
 
     Angle getBesideMukiAngle()
     {
@@ -2267,7 +2856,7 @@ public:
     // Address: 0x028F3C34
     void coinFunsuiOnDamageCB(s32 type, Actor* eat_die_actor);
 
-private:
+protected:
     inline void reduceCoinNum_(s32 coin_num);
     // Address: 0x028F3AE4
     s32 adjustCoinReductionNumCB_(s32 coin_num);
@@ -2277,7 +2866,7 @@ public:
     virtual void calcTimerProc();
 
     // Address: 0x028F3FB4
-    virtual void startQuakeShock(Quake::ShockType shock_type);
+    virtual void startQuakeShock(QuakeMgr::TypeShock shock_type);
     // Address: 0x028F3FD8
     virtual void startPatternRumble(const char* pattern);
 
@@ -2327,14 +2916,14 @@ public:
     // ------------------------------------ PlayerBaseSpeed.cpp ------------------------------------ //
 
     // Address: 0x02904A6C
-    ActorBgCollisionCheck::SakaType getSakaType(DirType dir);
+    BgCollision::SakaType getSakaType(Dir dir);
 
     // Address: 0x02904ACC
-    f32 getSakaMaxSpeedRatio(DirType dir);
+    f32 getSakaMaxSpeedRatio(Dir dir);
     // Address: 0x02904B68
-    f32 getSakaStopAccele(DirType dir);
+    f32 getSakaStopAccele(Dir dir);
     // Address: 0x02904C04
-    f32 getSakaMoveAccele(DirType dir);
+    f32 getSakaMoveAccele(Dir dir);
     // Address: 0x02904CA0
     f32 getIceSakaSlipOffSpeed();
 
@@ -2448,7 +3037,7 @@ public:
     // Address: 0x02909050
     bool setWaitJump();
 
-private:
+protected:
     inline bool setWaitJump_(f32 speed_y);
 
 public:
@@ -2481,10 +3070,10 @@ public:
 
     virtual bool isNoDamage() = 0;
     virtual bool isNoDamagePlayer() = 0;  // Only used by Yoshi, called at 0x0295FAF8
-    virtual bool setNormalDamage(ActorCollisionCheck* cc) = 0;
+    virtual bool setNormalDamage(Collision* cc) = 0;
     virtual bool setDamage(Actor* actor, DamageType type) = 0;
     virtual bool setForcedDamage(Actor* actor, DamageType type) = 0;
-    virtual bool setFlyDamage(DamageType type, DirType dir, bool, bool, f32 speed_F, f32 speed_y) = 0;
+    virtual bool setFlyDamage(DamageType type, Dir dir, bool, bool, f32 speed_F, f32 speed_y) = 0;
     virtual bool setDamage2(Actor* actor, DamageType type) = 0;
     virtual bool setPressBgDamage(DamageType type, bool) = 0;
 
@@ -2524,21 +3113,21 @@ public:
 
     // ------------------------------------ PlayerBaseEffect.cpp ------------------------------------ //
 
-    virtual EffectID getHipDropEffectID() = 0;
-    virtual EffectID getHipDropExEffectID() = 0;
-    virtual EffectID getHipDropSurfaceEffectID() = 0;
-    virtual EffectID getHipDropBlurEffectID() = 0;
-    virtual EffectID getSlipSmokeEffectID() = 0;
-    virtual EffectID getTurnBrakeEffectID() = 0;
-    virtual EffectID getTurnBrakeSmokeEffectID() = 0;
-    virtual EffectID getRunSmokeEffectID() = 0;
-    virtual EffectID getDashSmokeEffectID() = 0;
-    virtual EffectID getLandingSmokeEffectID() = 0;
-    virtual EffectID getWaterSplashEffectID(bool big) = 0;
-    virtual EffectID getWaterSplashSEffectID() = 0;
-    virtual EffectID getPoisonSplashEffectID(bool big) = 0;
-    virtual EffectID getLavaSplashEffectID(bool big) = 0;
-    virtual EffectID getLavaWaveSplashEffectID(bool big) = 0;
+    virtual EffectLabel getHipDropEffectID() = 0;
+    virtual EffectLabel getHipDropExEffectID() = 0;
+    virtual EffectLabel getHipDropSurfaceEffectID() = 0;
+    virtual EffectLabel getHipDropBlurEffectID() = 0;
+    virtual EffectLabel getSlipSmokeEffectID() = 0;
+    virtual EffectLabel getTurnBrakeEffectID() = 0;
+    virtual EffectLabel getTurnBrakeSmokeEffectID() = 0;
+    virtual EffectLabel getRunSmokeEffectID() = 0;
+    virtual EffectLabel getDashSmokeEffectID() = 0;
+    virtual EffectLabel getLandingSmokeEffectID() = 0;
+    virtual EffectLabel getWaterSplashEffectID(bool big) = 0;
+    virtual EffectLabel getWaterSplashSEffectID() = 0;
+    virtual EffectLabel getPoisonSplashEffectID(bool big) = 0;
+    virtual EffectLabel getLavaSplashEffectID(bool big) = 0;
+    virtual EffectLabel getLavaWaveSplashEffectID(bool big) = 0;
 
     // Address: 0x02903FF0
     void setHipAttackEffect();
@@ -2605,7 +3194,7 @@ public:
     void holdSound(const char* label, s16 seq_var, StartSoundType type = cStartSoundType_Normal);
 
     // Address: 0x0290BBBC
-    void startVoiceSound(PlayerVoiceID voice_id, StartSoundType type = cStartSoundType_Normal);
+    void startVoiceSound(SndObjctPly::ESnd_C_Voice voice_id, StartSoundType type = cStartSoundType_Normal);
 
     // Address: 0x0290BC60
     void setItemCompleteVoice();
@@ -2701,7 +3290,7 @@ public:
     // Address: 0x028F5E90
     void calcHeadAttentionAngle();
 
-private:
+protected:
     // Address: 0x028F5554
     PlayerBase* searchPlayerAttention_(const sead::Vector2f& src_pos);
     // Address: 0x028F566C
@@ -2765,8 +3354,9 @@ public:
         return mMode;
     }
 
-    PlayerCharacter getPlayerCharacter() const {
-        return mCharacter;
+    PlayerInfo::PlayerColor getColor() const
+    {
+        return mColor;
     }
 
 protected:
@@ -2779,7 +3369,7 @@ protected:
     s32                                 _2a4;
     PlayerKey                           mPlayerKey;
     GameAudio::AudioObjctPly            mAudioObj;
-    AttentionLookat                     mAttentionLookat;
+    AttentionInfo                     mAttentionLookat;
     Bitfield<cStatus_MaxBitNum>         mStatus;
     f32                                 mHeight;
     u32                                 _4b8;
@@ -2795,12 +3385,12 @@ protected:
     u8                                  mPriority;
     s8                                  mTreadCnt;
     s8                                  mPlComboCnt;
-    PlayerCharacter                     mCharacter;
+    PlayerInfo::PlayerColor             mColor;
     PlayerMode                          mMode;
-    ActorBgCollisionPlayerCheck         mBgCheckPlayer;
-    ActorBgCollisionCheck::Sensor       mBcSensorHead;
-    ActorBgCollisionCheck::Sensor       mBcSensorFoot;
-    ActorBgCollisionCheck::Sensor       mBcSensorWall;
+    BgCollisionPlayer                   mBgCollisionPlayer;
+    BgCollisionData                     mBgCollisionHead;
+    BgCollisionData                     mBgCollisionFoot;
+    BgCollisionData                     mBgCollisionWall;
     Bitfield<cBgCross_MaxBitNum>        mNowBgCross;
     Bitfield<cBgCross_MaxBitNum>        mOldBgCross;
     sead::SafeArray<
@@ -2809,7 +3399,7 @@ protected:
     >                                   mOldBgCrossFoot;        // Array of cBgCross_IsFoot of the past 10 frames
     f32                                 _1b0c;
     f32                                 mKaniPosY;
-    ActorBgCollisionCheck::SakaType     mSakaType;
+    BgCollision::SakaType               mSakaType;
     Angle                               mSpeedSakaAngle;
     Angle                               mSpeedSakaAnglePrev;
     Angle                               mBaseSakaAngle;
@@ -2829,12 +3419,12 @@ protected:
     f32                                 mSandSinkRate;
     f32                                 mDispSideLimitPad;
     bool                                mIsBgDamageEnable;
-    BgUnitCode::TypeInfo_Damage         mDamageBgTypeInfo;
+    UtTypeInfo_Damage                   mDamageBgTypeInfo;
     sead::FixedRingBuffer<
-        ActorUniqueID,
+        UniqueID,
         2
     >                                   mBgPressIDBuffer;
-    ActorUniqueID                       mLineSpinLiftID;
+    UniqueID                            mLineSpinLiftID;
     u32                                 _1b9c;
     s32                                 mNoHitObjBgTimer;
     f32                                 mAirDriftSpeedFStart;
@@ -2842,11 +3432,11 @@ protected:
     f32                                 mAirDriftSpeedFDecelStep;
     f32                                 mAddBgSpeedF;
     s32                                 mJumpAddSpeedHoldTimer;
-    ActorCollisionCheck                 mCollisionCheck2_React; // First collision check is also for react
-    ActorCollisionCheck                 mCollisionCheck3_React;
-    ActorCollisionCheck                 mCollisionCheck4_Attack;
-    ActorCollisionCheck                 mCollisionCheck5_Attack;
-    PlayerDrcTouchCB                    mDrcTouchCallback;
+    Collision                           mCollision2_React; // First collision check is also for react
+    Collision                           mCollision3_React;
+    Collision                           mCollision4_Attack;
+    Collision                           mCollision5_Attack;
+    PlayerDrcTouchCallback              mDrcTouchCallback;
     s32                                 mInvincibilityTimer;
     s32                                 _2060;
     s32                                 _2064;
@@ -2860,7 +3450,7 @@ protected:
     bool                                _2084;
     bool                                _2085;
     s32                                 mNoHitPlayerTimer;
-    ActorUniqueID                       mNoHitPlayerID;
+    UniqueID                            mNoHitPlayerID;
     ReductionMode                       mReductionMode;
     u32                                 mReductionStep;
     f32                                 mReductionScale;
@@ -2868,22 +3458,22 @@ protected:
     s32                                 mNoStampPlayerJumpTimer;
     sead::SafeArray<
         u32,
-        cDirType_NumX
+        cDir_NumX
     >                                   _20a4;
     sead::SafeArray<
         f32,
-        cDirType_NumX
+        cDir_NumX
     >                                   _20ac;
-    FStateMgr<PlayerBase>               mDemoStateMgr;
+    MStateMgr<PlayerBase>               mDemoStateMgr;
     s32                                 mChangeDemoStateParam;
     sead::BitFlag32                     mDemoTypeFlag;
     s32                                 mDemoAction;            // See DemoActionType
     s32                                 mDemoSubAction;         // See DemoSubActionType
     s32                                 mDemoActionTimer;
     s32                                 _20ec;
-    ActorUniqueID                       mPlayerJumpDaiID;
+    UniqueID                            mPlayerJumpDaiID;
     s32                                 mDstNextGotoID;
-    NextGotoType                        mNextGotoType;          // i.e., "Create Action"
+    NextGoTo::Kind                      mNextGoToKind;          // i.e., "Create Action"
     NextGotoBlockDelay                  mNextGotoDelay;
     sead::Vector2f                      _2100;                  // Target for movement in a specific direction
     sead::Vector2f                      _2108;                  // Speed ^^^
@@ -2908,18 +3498,18 @@ protected:
     f32                                 mDokanMoveXThreshold;
     u32                                 mDokanInTimerL;
     u32                                 mDokanInTimerR;
-    ActorBoxBgCollision*                mDokanBgCollision;
+    RectangleObjBg*                     mDokanBgCollision;
     bool                                mIsDokanSwim;
     f32                                 _2190;
     u32                                 _2194;
     bool                                _2198;
-    FStateMgr<PlayerBase>               mStateMgr;
+    MStateMgr<PlayerBase>               mStateMgr;
     const JumpInf*                      mChangeStateJmpInf;
     s32                                 mChangeStateParam;
     s32                                 mAction;                // See ActionType
     s32                                 mActionTimer;
     s32                                 mActionSubTimer;
-    ActorUniqueID                       mRideActorID;
+    UniqueID                            mRideActorID;
     s32                                 _21d8;
     u32                                 _21dc;
     s32                                 _21e0;
@@ -2936,28 +3526,28 @@ protected:
     s32                                 mFollowMameKuribo;
     s32                                 mPenguinSlideCooldown;  // Maybe?
     AnimePlayType                       mAnimePlayType;
-    EffectObj                           mEffectObjCommon;       // Used for: Wall Slide Effect, Quake Numb Effect, Elec Effect, Fire Jump Smoke Effect, and quite possibly more
-    EffectObj                           mSlipSmokeEffect;
-    EffectObj                           _22fc;
-    EffectObj                           mFootEffect;
-    EffectObj                           mHipAttackDropEffect;
-    FollowEffect                        mHipAttackEffect;
+    LevelEffect                         mEffectObjCommon;       // Used for: Wall Slide Effect, QuakeMgr Numb Effect, Elec Effect, Fire Jump Smoke Effect, and quite possibly more
+    LevelEffect                         mSlipSmokeEffect;
+    LevelEffect                         _22fc;
+    LevelEffect                         mFootEffect;
+    LevelEffect                         mHipAttackDropEffect;
+    OneTimeEffect                       mHipAttackEffect;
     sead::Vector3f                      mHipAttackEffectPos;
-    HipdropExEffect                     mHipdropExEffect;
-    EffectObj                           _2498;
-    EffectObj                           _2500;
-    FollowEffect                        mTurnBrakeEffect;
-    FollowEffect                        mTurnBrakeSmokeEffect;
+    HipAttackEffect                     mHipdropExEffect;
+    LevelEffect                         _2498;
+    LevelEffect                         _2500;
+    OneTimeEffect                       mTurnBrakeEffect;
+    OneTimeEffect                       mTurnBrakeSmokeEffect;
     BgAttr                              mTurnBrakeBgAttr;
     bool                                mIsTurnBrakeEffectEnable;
     bool                                mIsTurnBrakeSmokeEffectEnable;
     u32                                 _25f0;
-    EffectObj                           mWaterFunsuiEffect;     // Completely dysfunctional
+    LevelEffect                         mWaterFunsuiEffect;     // Completely dysfunctional
     u32                                 mWaterFunsuiEffectStep; // 0: Normal, 1: Fade, 2: Destroyed
     s32                                 mWaterFunsuiEffectTimer;
-    sead::SafeArray<FollowEffect, 3>    mWaterEffect;           // [0] = waterSplash, [2] = waterSplashS
-    FStateMgr<PlayerBase>               mSubjectStateMgr;
+    sead::SafeArray<OneTimeEffect, 3>   mWaterEffect;           // [0] = waterSplash, [2] = waterSplashS
+    MStateMgr<PlayerBase>               mSubjectStateMgr;
     s32                                 mSubjectClearWaitTimer;
     bool                                mIsSubjectClear;
 };
-static_assert(sizeof(PlayerBase) == 0x2750);
+static_assert(sizeof(PlayerBase) == 0x2750, "PlayerBase size mismatch");

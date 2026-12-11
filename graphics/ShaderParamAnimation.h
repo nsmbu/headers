@@ -8,8 +8,9 @@
 
 #include <nw/g3d/g3d_ShaderParamAnimObj.h>
 
-class ModelG3d;
-class ModelResource;
+class Model;
+class ModelG3D;
+class ModelRes;
 
 // vtbl Address: 0x100BE204
 class ShaderParamAnimation : public Animation
@@ -19,27 +20,27 @@ public:
     ShaderParamAnimation();
 
     // Address: 0x024FEB60
-    bool init(const ModelG3d* model, const ModelResource* mdl_res, const sead::PtrArray<ModelResource>* anim_mdl_res_array, sead::Heap* heap);
+    bool initialize(Model* model, ModelRes* mdl_res, const sead::PtrArray<ModelRes>* anim_mdl_res_array, sead::Heap* heap);
 
     bool isValid() const { return mRes && mModel; }
 
     // Address: 0x024FEC84
-    void bindModel(const ModelG3d* model, s32 index);
+    void bindModelSlot(ModelG3D* model, s32 index);
     // Address: 0x024FEC54
-    void unbindModel();
+    void unbindModelSlot();
 
-private:
+protected:
     // Address: 0x024FEC68
-    void bindAnimObj_();
+    void bindModelSlotImpl_(/* ModelG3D* model, s32 index */);
 
 public:
     // Address: 0x024FECC8
-    void playColorAnim(const ModelResource* mdl_res, const sead::SafeString& name);
+    void setResColor(ModelRes* mdl_res, const sead::SafeString& name);
     // Address: 0x024FEE50
-    void playTexSrtAnim(const ModelResource* mdl_res, const sead::SafeString& name);
+    void setResTexSrt(ModelRes* mdl_res, const sead::SafeString& name);
 
     // Address: 0x024FEFD8
-    void calc() override;
+    void update() override;
 
     nw::g3d::ShaderParamAnimObj& getAnimObj() { return mAnimObj; }
     const nw::g3d::ShaderParamAnimObj& getAnimObj() const { return mAnimObj; }
@@ -47,18 +48,18 @@ public:
     nw::g3d::res::ResShaderParamAnim* getResource() const { return mRes; }
     void unbind() { mRes = nullptr; }
 
-    const ModelG3d* getModel() const { return mModel; }
+    const ModelG3D* getModel() const { return mModel; }
     s32 getIndex() const { return mIndex; }
 
-private:
+protected:
     // Address: 0x024FE968
-    static void updateInitArg_(nw::g3d::ShaderParamAnimObj::InitArg* arg, const ModelResource* mdl_res);
+    static void updateInitArg_(nw::g3d::ShaderParamAnimObj::InitArg* arg, const ModelRes* mdl_res);
 
-private:
+protected:
     nw::g3d::ShaderParamAnimObj         mAnimObj;
     nw::g3d::res::ResShaderParamAnim*   mRes;
-    const ModelG3d*                     mModel;
+    const ModelG3D*                     mModel;
     s32                                 mIndex;
     void*                               mBuffer;
 };
-static_assert(sizeof(ShaderParamAnimation) == 0x88);
+static_assert(sizeof(ShaderParamAnimation) == 0x88, "ShaderParamAnimation size mismatch");

@@ -1,14 +1,19 @@
 #pragma once
 
-#include <effect/EffectObjBase.h>
+#include <effect/LevelEffectBase.h>
 #include <heap/seadDisposer.h>
 #include <math/seadVector.h>
 
+// Cafe only.
+
 class TouchDrcMgr
 {
-    // createInstance() Address: 0x02893DE4
-    // deleteInstance() Address: Deleted
-    // sInstance        Address: 0x101E10C0
+    // createInstance()                             Address: 0x02893DE4
+    // deleteInstance()                             Address: Deleted
+    // sInstance                                    Address: 0x101E10C0
+    // SingletonDisposer_::~SingletonDisposer_()    Address: 0x02897618
+    // SingletonDisposer_::sStaticDisposer          Address: 0x101E10C4
+    // SingletonDisposer_::vtbl                     Address: 0x10157720
     SEAD_SINGLETON_DISPOSER(TouchDrcMgr);
     
 public:
@@ -25,7 +30,7 @@ public:
         mFeverMode = fever_mode;
     }
 
-private:
+protected:
     sead::Vector2f  _10;
     sead::Vector2f  _18;
     sead::Vector2f  _20;
@@ -91,7 +96,7 @@ private:
     u8              _6dc[48]; // struct
     u8              _70c[48]; // struct
     u32             _73c;
-    EffectObjBase   mEffect;
+    LevelEffectBase   mEffect;
     u8              mSysControllerWrapper[0x194]; // struct
 };
 static_assert(sizeof(TouchDrcMgr) == 0x93C, "TouchDrcMgr size mismatch");

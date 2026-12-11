@@ -3,7 +3,8 @@
 #include <container/seadSafeArray.h>
 #include <math/seadMatrix.h>
 
-class AnimModel;
+class AnimModelBase;
+typedef AnimModelBase AnimModel;
 
 class KinokoDrawKasa
 {
@@ -12,7 +13,7 @@ public:
     KinokoDrawKasa();
 
     // Address: 0x027A5444
-    void calc(const sead::Matrixf& mtx, f32 offset_y = 0.0f);
+    void calc(const sead::Matrix34f& mtx, f32 offset_y = 0.0f);
 
 protected:
     sead::SafeArray<AnimModel*, 3>  mAnimModel;

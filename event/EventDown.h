@@ -15,15 +15,12 @@ public:
         cDieType_DeathCloud,
         cDieType_None
     };
-    static_assert(sizeof(DieType) == 4);
+    static_assert(sizeof(DieType) == 4, "EventDown::DieType size mismatch");
 
 public:
     // Address: 0x024A50EC
     EventDown(s32 player_no);
-
-    virtual ~EventDown()
-    {
-    }
+    ~EventDown() override { }
 
     // getRuntimeTypeInfoStatic()::typeInfo initialization guard variable   Address: 0x101E9EBC
     // getRuntimeTypeInfoStatic()::typeInfo                                 Address: 0x101EA81C
@@ -33,15 +30,21 @@ public:
     // Address: 0x024A5168
     void enter() override;
     // Address: 0x024A52A8
-    Result execute() override;
+    Result calc() override;
     // Address: 0x024A52F0
     bool isJoin(const ActorBase* actor) const override;
 
-private:
+    // Address: 0x024A5414
+    bool isAllDown() const;
+
+    // Address: 0x024A545C
+    void onFinish();
+
+protected:
     s32     mPlayerNo;
     u8      _1c;
     bool    mIsDone;
     u8      _1e;
     DieType mDieType;
 };
-static_assert(sizeof(EventDown) == 0x24);
+static_assert(sizeof(EventDown) == 0x24, "EventDown size mismatch");

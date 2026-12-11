@@ -2,108 +2,419 @@
 
 #include <basis/seadTypes.h>
 
+enum UtHitType
+{
+    cUtHitType_None           = 0,    ///< Collision is not solid
+    cUtHitType_Full           = 1,    ///< Collision is completely solid                        (filled)
+    cUtHitType_Half           = 2,    ///< Collision is solid on the outer surface              (line)
+    cUtHitType_HalfCeiling    = 3,    ///< Collision is solid on the inner surface              (line)
+    cUtHitType_HalfBoth       = 4     ///< Collision is solid on the outer and inner surfaces   (line, TODO: verify that this is valid)
+};
+
+enum UtAttr
+{
+    cUtAttr_None       = 0,
+    cUtAttr_Ice        = 1,
+    cUtAttr_Snow       = 2,
+    cUtAttr_Numa       = 3,
+    cUtAttr_Sand       = 4,
+    cUtAttr_Grass      = 5,
+    cUtAttr_Cloud      = 6,
+    cUtAttr_BeachSand  = 7,    ///< Unused.
+    cUtAttr_Manta      = 8,    ///< Unused.
+    cUtAttr_PalmTree   = 9,
+    cUtAttr_Wood       = 10,
+    cUtAttr_Water      = 11,
+    cUtAttr_Carpet     = 12    ///< Now used for Beanstalk Leaf
+};
+
+enum UtSlipAttr
+{
+    cUtSlipAttr_Normal          = 0,    // Player can slide while colliding when crouching
+    cUtSlipAttr_Slip            = 1,    // Player instantly enters sliding state when colliding
+    cUtSlipAttr_NoSuberu        = 2,    // Player cannot slide while colliding
+    cUtSlipAttr_IceLowSlip,
+    cUtSlipAttr_SakaLowPow,
+    cUtSlipAttr_SlipFlatAngle,
+    cUtSlipAttr_SlideSlope,
+    cUtSlipAttr_Num
+};
+
+enum UtType
+{
+    // ---------- Common ---------- //
+
+    cUtType_None                  = 0,
+    cUtType_SenLift               = 1,
+    cUtType_WakuCoin              = 2,
+    cUtType_Coin                  = 3,
+    cUtType_ClearCoin             = 4,
+    cUtType_Block                 = 5,
+    cUtType_BreakBlock            = 6,
+    cUtType_Q_Block               = 7,
+    cUtType_TensenBlock           = 8,
+    cUtType_QuarterBlock          = 9,
+    cUtType_Clear_Q_Block         = 10,
+    cUtType_Saka                  = 11,
+    cUtType_Tenjou                = 12,
+    cUtType_Water                 = 13,
+    cUtType_Vine                  = 14,   // Vine, Fence and Climbable wall with ledge
+    cUtType_Damage                = 15,
+    cUtType_Dokan                 = 16,
+    cUtType_BeltConveyor          = 17,
+    cUtType_Chikuwa               = 18,
+    cUtType_CaveEnter             = 19,
+    cUtType_Kani                  = 20,
+    cUtType_Hold                  = 21,
+    cUtType_Pole                  = 22,
+
+    // ------ Game--specific ------ //
+
+    cUtType_PoleRope              = 23,   // Swinging chain/vine and Rope ladder
+    cUtType_BreakIce              = 24,
+    cUtType_MouseHole             = 25,
+    cUtType_WaterStream           = 26,
+    cUtType_Manta                 = 27,
+    cUtType_PalmTree              = 28,
+    cUtType_WoodBarrel            = 29,
+    cUtType_TrplnCloud            = 30,
+    cUtType_DrcBlock              = 31,
+    cUtType_AirshipHand           = 32,
+    cUtType_WaterGeyser           = 33,
+    cUtType_BigBreakBlock         = 34,
+    cUtType_Big_Q_Block           = 35,
+    cUtType_BigBlock              = 36,
+    cUtType_RemoconBalanceRideOff = 37,
+    cUtType_LineTrain             = 38,
+    cUtType_Unira                 = 39
+};
+
+enum UtTypeInfo
+{
+    cUtTypeInfo_None,
+    cUtTypeInfo_VineStop,
+    cUtTypeInfo_Num
+};
+
+enum UtTypeOpt
+{
+    cTypeOpt_None
+};
+
+enum UtTypeInfo_WakuCoin
+{
+    cUtTypeInfo_WakuCoin_Normal,
+    TypeInfo_WakuCoin_Multi,
+    cUtTypeInfo_WakuCoin_Num
+};
+
+enum UtTypeInfo_Coin
+{
+    cUtTypeInfo_Coin_Yellow,
+    cUtTypeInfo_Coin_Red,
+    cUtTypeInfo_Coin_Blue,
+    cUtTypeInfo_CoinNum
+};
+
+enum UtTypeInfo_ClearCoin
+{
+    cUtTypeInfo_ClearCoin_Blue,
+    cUtTypeInfo_ClearCoin_Num,
+};
+
+enum UtTypeInfo_Block
+{
+    cUtTypeInfo_Block_Brown,
+    cUtTypeInfo_Block_Stone,
+    cUtTypeInfo_Block_Wood,
+    cUtTypeInfo_Block_Red,
+    cUtTypeInfo_Block_Num
+};
+
+enum UtTypeInfo_TensenBlock
+{
+    cUtTypeInfo_TensenBlock_0,
+    cUtTypeInfo_TensenBlock_1,
+    cUtTypeInfo_TensenBlock_Num
+};
+
+enum UtTypeInfo_Saka
+{
+    cUtTypeInfo_Saka_00,
+    cUtTypeInfo_Saka_01,
+    cUtTypeInfo_Saka_02,
+    cUtTypeInfo_Saka_03,
+    cUtTypeInfo_Saka_04,
+    cUtTypeInfo_Saka_05,
+    cUtTypeInfo_Saka_06,
+    cUtTypeInfo_Saka_07,
+    cUtTypeInfo_Saka_08,
+    cUtTypeInfo_Saka_09,
+    cUtTypeInfo_Saka_0A,
+    cUtTypeInfo_Saka_0B,
+    cUtTypeInfo_Saka_0C,
+    cUtTypeInfo_Saka_0D,
+    cUtTypeInfo_Saka_0E,
+    cUtTypeInfo_Saka_0F,
+    cUtTypeInfo_Saka_10,
+    cUtTypeInfo_Saka_11,
+    cUtTypeInfo_Saka_12,
+    cUtTypeInfo_Saka_Num
+};
+
+enum UtTypeInfo_Tenjou
+{
+    cUtTypeInfo_Tenjou_00,
+    cUtTypeInfo_Tenjou_01,
+    cUtTypeInfo_Tenjou_02,
+    cUtTypeInfo_Tenjou_03,
+    cUtTypeInfo_Tenjou_04,
+    cUtTypeInfo_Tenjou_05,
+    cUtTypeInfo_Tenjou_06,
+    cUtTypeInfo_Tenjou_07,
+    cUtTypeInfo_Tenjou_08,
+    cUtTypeInfo_Tenjou_09,
+    cUtTypeInfo_Tenjou_0A,
+    cUtTypeInfo_Tenjou_0B,
+    cUtTypeInfo_Tenjou_0C,
+    cUtTypeInfo_Tenjou_0D,
+    cUtTypeInfo_Tenjou_0E,
+    cUtTypeInfo_Tenjou_0F,
+    cUtTypeInfo_Tenjou_10,
+    cUtTypeInfo_Tenjou_11,
+    cUtTypeInfo_Tenjou_12,
+    cUtTypeInfo_Tenjou_Num
+};
+
+enum UtTypeInfo_Water
+{
+    cUtTypeInfo_Water_Normal,
+    cUtTypeInfo_Water_Air,
+    cUtTypeInfo_Water_Lava,
+    cUtTypeInfo_Water_Doku,
+    cUtTypeInfo_Water_Numa,
+    cUtTypeInfo_Water_Num
+};
+
+enum UtTypeInfo_Damage
+{
+    cUtTypeInfo_Damage_Turara00,
+    cUtTypeInfo_Damage_Turara10,
+    cUtTypeInfo_Damage_Turara11,
+    cUtTypeInfo_Damage_Left,
+    cUtTypeInfo_Damage_Right,
+    cUtTypeInfo_Damage_Top,
+    cUtTypeInfo_Damage_Bottom,
+    cUtTypeInfo_Damage_Die,
+    cUtTypeInfo_Damage_Lava,
+    cUtTypeInfo_Damage_Doku,
+    cUtTypeInfo_Damage_Num
+};
+
+enum UtTypeInfo_Dokan
+{
+    cUtTypeInfo_Dokan_0,          // Vert. Top Entrance Left
+    cUtTypeInfo_Dokan_1,          // Vert. Top Entrance Right
+    cUtTypeInfo_Dokan_2,          // Vert. Bottom Entrance Left
+    cUtTypeInfo_Dokan_3,          // Vert. Bottom Entrance Right
+    cUtTypeInfo_Dokan_4,          // Horiz. Left Entrance Top
+    cUtTypeInfo_Dokan_5,          // Horiz. Left Entrance Bottom
+    cUtTypeInfo_Dokan_6,          // Horiz. Right Entrance Top
+    cUtTypeInfo_Dokan_7,          // Horiz. Right Entrance Bottom
+    cUtTypeInfo_Dokan_Mame0,      // Vert. Mini Pipe Top
+    cUtTypeInfo_Dokan_Mame1,      // Vert. Mini Pipe Bottom
+    cUtTypeInfo_Dokan_Mame2,      // Horiz. Mini Pipe Left
+    cUtTypeInfo_Dokan_Mame3,      // Horiz. Mini Pipe Right
+    cUtTypeInfo_Dokan_Pipe0,      // Vert. Center Left
+    cUtTypeInfo_Dokan_Pipe1,      // Vert. Center Right
+    cUtTypeInfo_Dokan_Pipe2,      // Vert. Intersection Left
+    cUtTypeInfo_Dokan_Pipe3,      // Vert. Intersection Right
+    cUtTypeInfo_Dokan_Pipe4,      // Horiz. Center Top
+    cUtTypeInfo_Dokan_Pipe5,      // Horiz. Center Bottom
+    cUtTypeInfo_Dokan_Pipe6,      // Horiz. Intersection Top
+    cUtTypeInfo_Dokan_Pipe7,      // Horiz. Intersection Bottom
+    cUtTypeInfo_Dokan_Pipe8,
+    cUtTypeInfo_Dokan_Pipe9,
+    cUtTypeInfo_Dokan_PipeB,
+    cUtTypeInfo_Dokan_MamePipe0,  // Vert. Mini Pipe Center
+    cUtTypeInfo_Dokan_MamePipe1,  // Horiz. Mini Pipe Center
+    cUtTypeInfo_Dokan_Break0,
+    cUtTypeInfo_Dokan_Break1,
+    cUtTypeInfo_Dokan_Break2,
+    cUtTypeInfo_Dokan_Break3,
+    cUtTypeInfo_Dokan_Break4,
+    cUtTypeInfo_Dokan_Break5,
+    cUtTypeInfo_Dokan_Break6,
+    cUtTypeInfo_Dokan_Break7,
+    cUtTypeInfo_Dokan_MameBreak0,
+    cUtTypeInfo_Dokan_MameBreak1,
+    cUtTypeInfo_Dokan_Tunagi,     // Pipe Joint
+    cUtTypeInfo_Dokan_MamePipe2,  // Vert. Mini Pipe Intersection
+    cUtTypeInfo_Dokan_MamePipe3,  // Horiz. Mini Pipe Intersection
+    cUtTypeInfo_Dokan_Num
+};
+
+enum UtTypeInfo_Chikuwa
+{
+    cUtTypeInfo_Chikuwa_Normal,
+    cUtTypeInfo_Chikuwa_Num
+};
+
+enum UtTypeInfo_BeltConveyor
+{
+    cUtTypeInfo_BeltConveyor_Left,
+    cUtTypeInfo_BeltConveyor_Right,
+    cUtTypeInfo_BeltConveyor_Left_High,
+    cUtTypeInfo_BeltConveyor_Right_High,
+    cUtTypeInfo_BeltConveyor_Num
+};
+
+enum UtTypeInfo_SenLift
+{
+    // TODO
+    cUtTypeInfo_SenLift_Yoko = 4,
+    cUtTypeInfo_SenLift_Tate,
+    cUtTypeInfo_SenLift_Nuki = 32,
+    cUtTypeInfo_SenLift_Num
+};
+
+enum UtTypeInfo_Vine
+{
+    cUtTypeInfo_Vine_Ivy,
+    cUtTypeInfo_Vine_Rock,
+    cUtTypeInfo_Vine_Wire,
+    cUtTypeInfo_Vine_Num
+};
+
+enum UtTypeOpt_DokanColor
+{
+    cUtTypeOpt_DokanColor_Green,
+    cUtTypeOpt_DokanColor_Red,
+    cUtTypeOpt_DokanColor_Yellow,
+    cUtTypeOpt_DokanColor_Blue,
+    cUtTypeOpt_DokanColor_Num
+};
+
+enum UtId
+{
+    cUtId_Invalid = -1,
+    cUtId_Null = 0,
+
+    cUtId_InvBlockSolid,
+    cUtId_InvVineStopper,
+    cUtId_InvBlockCoin,
+    cUtId_InvBlockFireFlower,
+    cUtId_InvBlockStar,
+    cUtId_InvBlock1UP,
+    cUtId_InvBlockVine,
+    cUtId_InvBlockMiniMushroom,
+    cUtId_InvBlockPropeller,
+    cUtId_InvBlockPenguin,
+    cUtId_InvBlockSolidOnTop,
+    cUtId_InvBlockSolidHalf,
+    cUtId_InvBlockIceFlower,
+    cUtId_InvClimbablePole,
+    cUtId_InvRope, ///< Not functional?
+    cUtId_InvBlockAcorn = 29,
+    cUtId_InvMuncher = 45,
+
+    cUtId_BrickBlockFireFlower = 16,
+    cUtId_BrickBlockStar,
+    cUtId_BrickBlock1UP,
+    cUtId_BrickBlockVine,
+    cUtId_BrickBlockMiniMushroom,
+    cUtId_BrickBlockPropeller,
+    cUtId_BrickBlockPenguin,
+    cUtId_BrickBlockIceFlower,
+    cUtId_BrickBlockAcorn,
+    cUtId_BrickBlockYoshiEgg,
+    cUtId_BrickBlockCoin,
+    cUtId_BrickBlockCoin10,
+    cUtId_BrickBlock = 48,
+
+    cUtId_CoinDashMultiplayer = 28,
+    cUtId_Coin = 30,
+    cUtId_CoinDash,
+
+    cUtId_QBlockFireFlower,
+    cUtId_QBlockStar,
+    cUtId_QBlockCoinStar,
+    cUtId_QBlockVine,
+    cUtId_QBlockMiniMushroom,
+    cUtId_QBlockPropeller,
+    cUtId_QBlockPenguin,
+    cUtId_QBlockIceFlower,
+    cUtId_QBlockAcorn,
+    cUtId_QBlockYoshiEgg,
+    cUtId_QBlockSpring,
+    cUtId_QBlock = 49,
+
+    cUtId_Bridge = 43,
+    cUtId_MiniPassage,
+
+    cUtId_BlueCoin = 46,
+    cUtId_BlueCoin_CoreCoin,
+
+    cUtId_BlockUsed = 50,
+    cUtId_BlockWood,
+    cUtId_BlockStone,
+    cUtId_BlockBlue,
+    cUtId_BlockDonutLift,
+    cUtId_BlockRed = 208,
+
+    cUtId_Fragment_BrickBlock_0 = 55,
+    cUtId_Fragment_BrickBlock_1,
+    cUtId_Fragment_BrickBlock_2,
+
+    cUtId_Fragment_QBlock_0,
+    cUtId_Fragment_QBlock_1,
+    cUtId_Fragment_QBlock_2,
+
+    cUtId_Fragment_BlockRed_0,
+    cUtId_Fragment_BlockRed_1,
+    cUtId_Fragment_BlockRed_2,
+
+    cUtId_Fragment_BlockUsed_0 = 71,
+    cUtId_Fragment_BlockUsed_1,
+    cUtId_Fragment_BlockUsed_2,
+
+    cUtId_Fragment_BlockWood_0,
+    cUtId_Fragment_BlockWood_1,
+    cUtId_Fragment_BlockWood_2,
+
+    cUtId_Fragment_BlockStone_0,
+    cUtId_Fragment_BlockStone_1,
+    cUtId_Fragment_BlockStone_2,
+
+    // ...
+
+    cUtId_ConveyorRight_0 = 144,
+    cUtId_ConveyorRight_1,
+    cUtId_ConveyorRight_2,
+
+    cUtId_ConveyorLeft_0,
+    cUtId_ConveyorLeft_1,
+    cUtId_ConveyorLeft_2,
+
+    cUtId_ConveyorRightFast_0 = 160,
+    cUtId_ConveyorRightFast_1,
+    cUtId_ConveyorRightFast_2,
+
+    cUtId_ConveyorLeftFast_0,
+    cUtId_ConveyorLeftFast_1,
+    cUtId_ConveyorLeftFast_2,
+
+    // ...
+
+    cUtId_Pa0_Unit_Num = 256,
+    cUtId_Pa1_Unit_Num = 256 + cUtId_Pa0_Unit_Num,
+    cUtId_Pa2_Unit_Num = 256 + cUtId_Pa1_Unit_Num,
+    cUtId_Pa3_Unit_Num = 256 + cUtId_Pa2_Unit_Num
+};
+
 class BgUnitCode
 {
 public:
-    enum Type
-    {
-        // ---------- Common ---------- //
-
-        cType_None                  = 0,
-        cType_SenLift               = 1,
-        cType_WakuCoin              = 2,
-        cType_Coin                  = 3,
-        cType_ClearCoin             = 4,
-        cType_Block                 = 5,
-        cType_BreakBlock            = 6,
-        cType_Q_Block               = 7,
-        cType_TensenBlock           = 8,
-        cType_QuarterBlock          = 9,
-        Clear_Q_Block               = 10,
-        cType_Saka                  = 11,
-        cType_Tenjou                = 12,
-        cType_Water                 = 13,
-        cType_Vine                  = 14,   // Vine, Fence and Climbable wall with ledge
-        cType_Damage                = 15,
-        cType_Dokan                 = 16,
-        cType_BeltConveyor          = 17,
-        cType_Chikuwa               = 18,
-        cType_CaveEnter             = 19,
-        cType_Kani                  = 20,
-        cType_Hold                  = 21,
-        cType_Pole                  = 22,
-
-        // ------ Game--specific ------ //
-
-        cType_PoleRope              = 23,   // Swinging chain/vine and Rope ladder
-        cType_BreakIce              = 24,
-        cType_MouseHole             = 25,
-        cType_WaterStream           = 26,
-        cType_Manta                 = 27,
-        cType_PalmTree              = 28,
-        cType_WoodBarrel            = 29,
-        cType_TrplnCloud            = 30,
-        cType_DrcBlock              = 31,
-        cType_AirshipHand           = 32,
-        cType_WaterGeyser           = 33,
-        cType_BigBreakBlock         = 34,
-        cType_Big_Q_Block           = 35,
-        cType_BigBlock              = 36,
-        cType_RemoconBalanceRideOff = 37,
-        cType_LineTrain             = 38,
-        cType_Unira                 = 39
-    };
-
-    enum TypeInfo
-    {
-        cTypeInfo_None,
-        cTypeInfo_VineStop,
-        cTypeInfo_Num
-    };
-
-    enum TypeOpt
-    {
-        cTypeOpt_None
-    };
-
-    enum HitType
-    {
-        cHitType_None           = 0,    // Collision is not solid
-        cHitType_Full           = 1,    // Collision is completely solid                        (filled)
-        cHitType_Half           = 2,    // Collision is solid on the outer surface              (line)
-        cHitType_HalfCeiling    = 3,    // Collision is solid on the inner surface              (line)
-        cHitType_HalfBoth       = 4     // Collision is solid on the outer and inner surfaces   (line, TODO: verify that this is valid)
-    };
-
-    enum SlipAttr
-    {
-        cSlipAttr_Normal        = 0,    // Player can slide while colliding when crouching
-        cSlipAttr_Slip          = 1,    // Player instantly enters sliding state when colliding
-        cSlipAttr_NoSuberu        = 2,    // Player cannot slide while colliding
-        cSlipAttr_IceLowSlip,
-        cSlipAttr_SakaLowPow,
-        cSlipAttr_SlipFlatAngle,
-        cSlipAttr_SlideSlope,
-        cSlipAttr_Num
-    };
-
-    enum Attr
-    {
-        cNone       = 0,
-        cIce        = 1,
-        cSnow       = 2,
-        cNuma       = 3,
-        cSand       = 4,
-        cGrass      = 5,
-        cCloud      = 6,
-        cBeachSand  = 7,    // Unused
-        cManta      = 8,    // Unused
-        cPalmTree   = 9,
-        cWood       = 10,
-        cWater      = 11,
-        cCarpet     = 12    // Now used for Beanstalk Leaf
-    };
-
     static const u64 cPanelTypeMask         = 0x000000000000FFFF;
     static const u64 cPanelTypeInfoMask     = 0x0000000000FF0000;
     static const u64 cPanelTypeOptionMask   = 0x00000000FF000000;
@@ -121,283 +432,93 @@ public:
         cShift_Attr = 40
     };
 
-    static u64 makeBgUnitCode(
-        HitType hit_type,
-        Attr attr,
-        SlipAttr slip_attr,
-        Type type,
-        TypeInfo type_info,
-        TypeOpt type_option)
+public:
+    BgUnitCode()
+        : mData(0)
+    { }
+
+    BgUnitCode(UtHitType hit_type, UtAttr attr, UtSlipAttr slip_attr, UtType type, UtTypeInfo type_info, UtTypeOpt type_option)
+        : mData(0)
     {
-        u64 data = 0;
-        setHitType(data, hit_type);
-        setAttr(data, attr);
-        setSlipAttr(data, slip_attr);
-        setType(data, type);
-        setTypeInfo(data, type_info);
-        setTypeOption(data, type_option);
-        return data;
+        setHitType(hit_type);
+        setAttr(attr);
+        setSlipAttr(slip_attr);
+        setType(type);
+        setTypeInfo(type_info);
+        setTypeOption(type_option);
     }
 
-    static Type getType(u64 data)
+    UtType getType() const
     {
-        return Type((data & cPanelTypeMask) >> cShift_Type);
+        return UtType((mData & cPanelTypeMask) >> cShift_Type);
     }
 
-    static void setType(u64& data, Type type)
+    void setType(UtType type)
     {
-        data &= ~cPanelTypeMask;
-        data |= (u64(type) << cShift_Type) & cPanelTypeMask;
+        mData &= ~cPanelTypeMask;
+        mData |= (u64(type) << cShift_Type) & cPanelTypeMask;
     }
 
-    static TypeInfo getTypeInfo(u64 data)
+    UtTypeInfo getTypeInfo() const
     {
-        return TypeInfo((data & cPanelTypeInfoMask) >> cShift_TypeInfo);
+        return UtTypeInfo((mData & cPanelTypeInfoMask) >> cShift_TypeInfo);
     }
 
-    static void setTypeInfo(u64& data, TypeInfo type_info)
+    void setTypeInfo(UtTypeInfo type_info)
     {
-        data &= ~cPanelTypeInfoMask;
-        data |= (u64(type_info) << cShift_TypeInfo) & cPanelTypeInfoMask;
+        mData &= ~cPanelTypeInfoMask;
+        mData |= (u64(type_info) << cShift_TypeInfo) & cPanelTypeInfoMask;
     }
 
-    static TypeOpt getTypeOption(u64 data)
+    UtTypeOpt getTypeOption() const
     {
-        return TypeOpt((data & cPanelTypeOptionMask) >> cShift_TypeOption);
+        return UtTypeOpt((mData & cPanelTypeOptionMask) >> cShift_TypeOption);
     }
 
-    static void setTypeOption(u64& data, TypeOpt type_option)
+    void setTypeOption(UtTypeOpt type_option)
     {
-        data &= ~cPanelTypeOptionMask;
-        data |= (u64(type_option) << cShift_TypeOption) & cPanelTypeOptionMask;
+        mData &= ~cPanelTypeOptionMask;
+        mData |= (u64(type_option) << cShift_TypeOption) & cPanelTypeOptionMask;
     }
 
-    static HitType getHitType(u64 data)
+    UtHitType getHitType() const
     {
-        return HitType((data & cPanelHitTypeMask) >> cShift_HitType);
+        return UtHitType((mData & cPanelHitTypeMask) >> cShift_HitType);
     }
 
-    static void setHitType(u64& data, HitType hit_type)
+    void setHitType(UtHitType hit_type)
     {
-        data &= ~cPanelHitTypeMask;
-        data |= (u64(hit_type) << cShift_HitType) & cPanelHitTypeMask;
+        mData &= ~cPanelHitTypeMask;
+        mData |= (u64(hit_type) << cShift_HitType) & cPanelHitTypeMask;
     }
 
-    static SlipAttr getSlipAttr(u64 data)
+    UtSlipAttr getSlipAttr() const
     {
-        return SlipAttr((data & cPanelSlipAttrMask) >> cShift_SlipAttr);
+        return UtSlipAttr((mData & cPanelSlipAttrMask) >> cShift_SlipAttr);
     }
 
-    static void setSlipAttr(u64& data, SlipAttr slip_attr)
+    void setSlipAttr(UtSlipAttr slip_attr)
     {
-        data &= ~cPanelSlipAttrMask;
-        data |= (u64(slip_attr) << cShift_SlipAttr) & cPanelSlipAttrMask;
+        mData &= ~cPanelSlipAttrMask;
+        mData |= (u64(slip_attr) << cShift_SlipAttr) & cPanelSlipAttrMask;
     }
 
-    static Attr getAttr(u64 data)
+    UtAttr getAttr() const
     {
-        return Attr((data & cPanelAttrMask) >> cShift_Attr);
+        return UtAttr((mData & cPanelAttrMask) >> cShift_Attr);
     }
 
-    static void setAttr(u64& data, Attr attr)
+    void setAttr(UtAttr attr)
     {
-        data &= ~cPanelAttrMask;
-        data |= (u64(attr) << cShift_Attr) & cPanelAttrMask;
+        mData &= ~cPanelAttrMask;
+        mData |= (u64(attr) << cShift_Attr) & cPanelAttrMask;
     }
 
-    // -------------------------------------
-
-    enum TypeInfo_WakuCoin
+    operator u64() const
     {
-        cTypeInfo_WakuCoin_Normal,
-        TypeInfo_WakuCoin_Multi,
-        cTypeInfo_WakuCoin_Num
-    };
+        return mData;
+    }
 
-    enum TypeInfo_Coin
-    {
-        cTypeInfo_Coin_Yellow,
-        cTypeInfo_Coin_Red,
-        cTypeInfo_Coin_Blue,
-        cTypeInfo_CoinNum
-    };
-
-    enum TypeInfo_ClearCoin
-    {
-        cTypeInfo_ClearCoin_Blue,
-        cTypeInfo_ClearCoin_Num,
-    };
-
-    enum TypeInfo_Block
-    {
-        cTypeInfo_Block_Brown,
-        cTypeInfo_Block_Stone,
-        cTypeInfo_Block_Wood,
-        cTypeInfo_Block_Red,
-        cTypeInfo_Block_Num
-    };
-
-    enum TypeInfo_TensenBlock
-    {
-        cTypeInfo_TensenBlock_0,
-        cTypeInfo_TensenBlock_1,
-        cTypeInfo_TensenBlock_Num
-    };
-
-    enum TypeInfo_Saka
-    {
-        cTypeInfo_Saka_00,
-        cTypeInfo_Saka_01,
-        cTypeInfo_Saka_02,
-        cTypeInfo_Saka_03,
-        cTypeInfo_Saka_04,
-        cTypeInfo_Saka_05,
-        cTypeInfo_Saka_06,
-        cTypeInfo_Saka_07,
-        cTypeInfo_Saka_08,
-        cTypeInfo_Saka_09,
-        cTypeInfo_Saka_0A,
-        cTypeInfo_Saka_0B,
-        cTypeInfo_Saka_0C,
-        cTypeInfo_Saka_0D,
-        cTypeInfo_Saka_0E,
-        cTypeInfo_Saka_0F,
-        cTypeInfo_Saka_10,
-        cTypeInfo_Saka_11,
-        cTypeInfo_Saka_12,
-        cTypeInfo_Saka_Num
-    };
-
-    enum TypeInfo_Tenjou
-    {
-        cTypeInfo_Tenjou_00,
-        cTypeInfo_Tenjou_01,
-        cTypeInfo_Tenjou_02,
-        cTypeInfo_Tenjou_03,
-        cTypeInfo_Tenjou_04,
-        cTypeInfo_Tenjou_05,
-        cTypeInfo_Tenjou_06,
-        cTypeInfo_Tenjou_07,
-        cTypeInfo_Tenjou_08,
-        cTypeInfo_Tenjou_09,
-        cTypeInfo_Tenjou_0A,
-        cTypeInfo_Tenjou_0B,
-        cTypeInfo_Tenjou_0C,
-        cTypeInfo_Tenjou_0D,
-        cTypeInfo_Tenjou_0E,
-        cTypeInfo_Tenjou_0F,
-        cTypeInfo_Tenjou_10,
-        cTypeInfo_Tenjou_11,
-        cTypeInfo_Tenjou_12,
-        cTypeInfo_Tenjou_Num
-    };
-
-    enum TypeInfo_Water
-    {
-        cTypeInfo_Water_Normal,
-        cTypeInfo_Water_Air,
-        cTypeInfo_Water_Lava,
-        cTypeInfo_Water_Doku,
-        cTypeInfo_Water_Numa,
-        cTypeInfo_Water_Num
-    };
-
-    enum TypeInfo_Damage
-    {
-        cTypeInfo_Damage_Turara00,
-        cTypeInfo_Damage_Turara10,
-        cTypeInfo_Damage_Turara11,
-        cTypeInfo_Damage_Left,
-        cTypeInfo_Damage_Right,
-        cTypeInfo_Damage_Top,
-        cTypeInfo_Damage_Bottom,
-        cTypeInfo_Damage_Die,
-        cTypeInfo_Damage_Lava,
-        cTypeInfo_Damage_Doku,
-        cTypeInfo_Damage_Num
-    };
-
-    enum TypeInfo_Dokan
-    {
-        cTypeInfo_Dokan_0,          // Vert. Top Entrance Left
-        cTypeInfo_Dokan_1,          // Vert. Top Entrance Right
-        cTypeInfo_Dokan_2,          // Vert. Bottom Entrance Left
-        cTypeInfo_Dokan_3,          // Vert. Bottom Entrance Right
-        cTypeInfo_Dokan_4,          // Horiz. Left Entrance Top
-        cTypeInfo_Dokan_5,          // Horiz. Left Entrance Bottom
-        cTypeInfo_Dokan_6,          // Horiz. Right Entrance Top
-        cTypeInfo_Dokan_7,          // Horiz. Right Entrance Bottom
-        cTypeInfo_Dokan_Mame0,      // Vert. Mini Pipe Top
-        cTypeInfo_Dokan_Mame1,      // Vert. Mini Pipe Bottom
-        cTypeInfo_Dokan_Mame2,      // Horiz. Mini Pipe Left
-        cTypeInfo_Dokan_Mame3,      // Horiz. Mini Pipe Right
-        cTypeInfo_Dokan_Pipe0,      // Vert. Center Left
-        cTypeInfo_Dokan_Pipe1,      // Vert. Center Right
-        cTypeInfo_Dokan_Pipe2,      // Vert. Intersection Left
-        cTypeInfo_Dokan_Pipe3,      // Vert. Intersection Right
-        cTypeInfo_Dokan_Pipe4,      // Horiz. Center Top
-        cTypeInfo_Dokan_Pipe5,      // Horiz. Center Bottom
-        cTypeInfo_Dokan_Pipe6,      // Horiz. Intersection Top
-        cTypeInfo_Dokan_Pipe7,      // Horiz. Intersection Bottom
-        cTypeInfo_Dokan_Pipe8,
-        cTypeInfo_Dokan_Pipe9,
-        cTypeInfo_Dokan_PipeB,
-        cTypeInfo_Dokan_MamePipe0,  // Vert. Mini Pipe Center
-        cTypeInfo_Dokan_MamePipe1,  // Horiz. Mini Pipe Center
-        cTypeInfo_Dokan_Break0,
-        cTypeInfo_Dokan_Break1,
-        cTypeInfo_Dokan_Break2,
-        cTypeInfo_Dokan_Break3,
-        cTypeInfo_Dokan_Break4,
-        cTypeInfo_Dokan_Break5,
-        cTypeInfo_Dokan_Break6,
-        cTypeInfo_Dokan_Break7,
-        cTypeInfo_Dokan_MameBreak0,
-        cTypeInfo_Dokan_MameBreak1,
-        cTypeInfo_Dokan_Tunagi,     // Pipe Joint
-        cTypeInfo_Dokan_MamePipe2,  // Vert. Mini Pipe Intersection
-        cTypeInfo_Dokan_MamePipe3,  // Horiz. Mini Pipe Intersection
-        cTypeInfo_Dokan_Num
-    };
-
-    enum TypeInfo_Chikuwa
-    {
-        cTypeInfo_Chikuwa_Normal,
-        cTypeInfo_Chikuwa_Num
-    };
-
-    enum TypeInfo_BeltConveyor
-    {
-        cTypeInfo_BeltConveyor_Left,
-        cTypeInfo_BeltConveyor_Right,
-        cTypeInfo_BeltConveyor_Left_High,
-        cTypeInfo_BeltConveyor_Right_High,
-        cTypeInfo_BeltConveyor_Num
-    };
-
-    enum TypeInfo_SenLift
-    {
-        // TODO
-        cTypeInfo_SenLift_Yoko = 4,
-        cTypeInfo_SenLift_Tate,
-        cTypeInfo_SenLift_Nuki = 32,
-        cTypeInfo_SenLift_Num
-    };
-
-    enum TypeInfo_Vine
-    {
-        cTypeInfo_Vine_Ivy,
-        cTypeInfo_Vine_Rock,
-        cTypeInfo_Vine_Wire,
-        cTypeInfo_Vine_Num
-    };
-
-    enum TypeOpt_DokanColor
-    {
-        cTypeOpt_DokanColor_Green,
-        cTypeOpt_DokanColor_Red,
-        cTypeOpt_DokanColor_Yellow,
-        cTypeOpt_DokanColor_Blue,
-        cTypeOpt_DokanColor_Num
-    };
+protected:
+    u64 mData;
 };

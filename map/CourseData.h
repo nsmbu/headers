@@ -1,8 +1,11 @@
 #pragma once
 
+#include <actor/MapObj.h>
+
 #include <container/seadSafeArray.h>
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
+#include <prim/seadSafeString.h>
 
 struct Options
 {
@@ -21,10 +24,9 @@ struct Options
 };
 static_assert(sizeof(Options) == 0x18);
 
-struct DistantViewData
+// Is actually Distant View data, not Bg (tiles)
+struct Bg2Data
 {
-    // Not certain if official name, but official name in NSMBW is Bg2 (which is conflicting with tile layers)
-
     u16     id;
     struct
     {
@@ -36,7 +38,8 @@ struct DistantViewData
     u16     parallax_mode;  // Unused
     u8      _pad[2];
 };
-static_assert(sizeof(DistantViewData) == 0x1C);
+static_assert(sizeof(Bg2Data) == 0x1C, "Bg2Data size mismatch");
+typedef Bg2Data DistantViewData;
 
 struct NextGoto
 {
@@ -123,10 +126,8 @@ struct NextGoto
 };
 static_assert(sizeof(NextGoto) == 0x18);
 
-struct MapActorData
+struct ActorInitDat
 {
-    // Speculated official name.
-
     u16 type;
     struct
     {
@@ -143,7 +144,7 @@ struct MapActorData
     u8  init_state;
     u8  _pad[3];
 };
-static_assert(sizeof(MapActorData) == 0x18);
+static_assert(sizeof(ActorInitDat) == 0x18);
 
 struct AreaData
 {
@@ -184,10 +185,8 @@ struct AreaData
 };
 static_assert(sizeof(AreaData) == 0x1C);
 
-struct Location
+struct RangeData
 {
-    // Official name not known.
-
     struct
     {
         u16 x;
@@ -201,7 +200,7 @@ struct Location
     u8  id;
     u8  _pad[3];
 };
-static_assert(sizeof(Location) == 0xC);
+static_assert(sizeof(RangeData) == 0xC, "RangeData size mismatch");
 
 struct RailInfo
 {
@@ -219,10 +218,9 @@ struct RailInfo
 };
 static_assert(sizeof(RailInfo) == 0xC);
 
-struct RailPoint
+// Represents each point on a rail (path)
+struct RailData
 {
-    // Official name not known.
-
     struct
     {
         u16 x;
@@ -239,9 +237,17 @@ struct RailPoint
     u8  _12;
     u8  _pad[1];
 };
-static_assert(sizeof(RailPoint) == 0x14);
+static_assert(sizeof(RailData) == 0x14, "RailData size mismatch");
 
-class CourseDataFile
+/*
+CdFile::changeResDataForRDash_()
+CdFile::changeEnemyInfoForRDash_()
+CdFile::changeResDataProcForRDash_(ResData*)
+CdFile::changeEnemyInfoProcForRDash_(ActorInitDat*)
+CdFile::getScrollDataP(unsigned char) const
+*/
+
+class CdFile
 {
     // Is the official name. Called "area" by the modding community.
 
@@ -258,16 +264,17 @@ public:
         cBlock_MapActor         =   8 - 1,
         cBlock_MapActorLoadRes  =   9 - 1,
         cBlock_AreaData         =  10 - 1,
-        cBlock_Location         =  11 - 1,
+        cBlock_RangeData        =  11 - 1,
                                 // 12
                                 // 13
         cBlock_RailInfo         =  14 - 1,
-        cBlock_RailPoint        =  15 - 1,
+        cBlock_RailData         =  15 - 1,
         cBlock_Num
     };
 
 public:
-    CourseDataFile();
+    // Address: 0x026994FC
+    CdFile();
 
     const void* getBlock(Block block) const 
     {
@@ -280,47 +287,74 @@ public:
         return static_cast<const T*>(getBlock(block));
     }
 
-    const DistantViewData* getBg2Data(u16 id) const;
+    // Address: 0x02699BA8
+    const DistantViewData* getBg2DataP(u8 id) const;
     // Address: 0x02699BD8
-    const NextGoto* getNextGoto(u8 id) const;
+    const NextGoto* getNextGotoP(u8 id) const;
     // Address: 0x02699C08
-    const MapActorData* getMapActor(u16 type, const MapActorData* start = nullptr) const;
-    const AreaData* getAreaData(u8 id, sead::BoundBox2f* box = nullptr) const;
+    const ActorInitDat* searchActorData(MapObjLabel type, const ActorInitDat* start = nullptr) const;
+    // Address: 0x02699D00
+    const AreaData* getAreaDataPtr(u8 id, sead::BoundBox2f* box = nullptr) const;
     // Address: 0x0269A020
-    const Location* getLocation(sead::BoundBox2f* box, u8 id) const;
+    const RangeData* getRangeDataPtr(sead::BoundBox2f* box, s32 id) const;
     // Address: 0x0269A0A8
-    const RailInfo* getRailInfo(u8 id) const;
+    const RailInfo* getRailInfoPtr(s32 id) const;
     // Address: 0x0269A0F4
-    const RailPoint* getRailPoint(u8 rail_id) const;
+    const RailData* getStartRailDataPtr(s32 rail_id) const;
 
-private:
-    void getAreaBox_(sead::BoundBox2f* box, const AreaData& area_data, f32 delta = 0.0f) const;
+    // Address: 0x02699D88
+    bool getAreaNo(u8* id, const sead::BoundBox2f& box, f32 pad = 0.0f) const;
+    // Address: 0x02699E80
+    bool getAreaNo(u8* id, const sead::Vector2f& point, f32 pad = 0.0f) const;
 
-private:
+    // Address: 0x02699AD4
+    void loadCourseData(s32 file_id);
+
+protected:
+    // Address: 0x02699C54
+    void makeAreaBox_(sead::BoundBox2f* box, const AreaData& area_data, f32 pad = 0.0f) const;
+    // Address: 0x02699F70
+    void makeRangeBox_(sead::BoundBox2f* box, const RangeData& range_data, f32 pad_x = 0.0f, f32 pad_y = 0.0f);
+
+    // Address: 0x0269972C
+    void loadCourseDataImpl_(u8* file_data);
+
+protected:
     u32                                         mIndex;
     sead::SafeArray<const void*,    cBlock_Num> mBlock;
     sead::SafeArray<u32,            cBlock_Num> mBlockSize;
     sead::SafeArray<u32,            cBlock_Num> mBlockEntryNum;
-    sead::SafeArray<MapActorData*,  64>         _b8;
+    sead::SafeArray<ActorInitDat*,  64>         _b8;
     sead::SafeArray<u32,            64>         _1b8;
     sead::SafeArray<u32,            64>         _2b8;
 };
-static_assert(sizeof(CourseDataFile) == 0x3B8);
+static_assert(sizeof(CdFile) == 0x3B8, "CdFile size mismatch");
 
 class CourseData
 {
-    // sInstance    Address: 0x101DB048
+    // createInstance()                             Address: 0x0269A1B0
+    // deleteInstance()                             Address: Deleted
+    // sInstance                                    Address: 0x101DB048
+    // SingletonDisposer_::~SingletonDisposer_()    Address: 0x0269A304
+    // SingletonDisposer_::sStaticDisposer          Address: 0x101DB04C
+    // SingletonDisposer_::vtbl                     Address: 0x100E6048
     SEAD_SINGLETON_DISPOSER(CourseData)
 
 public:
     // Address: 0x0269A144
     CourseData();
+    // Address: 0x0269A230
     ~CourseData();
 
     // Address: 0x0269A2DC
-    CourseDataFile* getFile(s32 index);
+    CdFile* getFileP(s32 index);
 
-private:
-    sead::SafeArray<CourseDataFile, 4> mFile;
+    // Address: 0x0269A244
+    void loadCourseData();
+    // Address: 0x0269A2B4
+    void setCourseArcName(s32 world_no, s32 course_no, sead::BufferedSafeString* out);
+
+protected:
+    sead::SafeArray<CdFile, 4> mFile;
 };
 static_assert(sizeof(CourseData) == 0xEF0, "CourseData size mismatch");

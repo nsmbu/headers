@@ -19,23 +19,23 @@ public:
         Node* next;
         Node* prev;
     };
-    static_assert(sizeof(Node) == 0xC);
+    static_assert(sizeof(Node) == 0xC, "LineNodeMgr::Node size mismatch");
 
 public:
     LineNodeMgr()
-        : mHead(nullptr)
-        , mTail(nullptr)
+        : mTop(nullptr)
+        , mLast(nullptr)
     {
     }
 
-    Node* front() const
+    Node* top() const
     {
-        return mHead;
+        return mTop;
     }
 
-    Node* back() const
+    Node* last() const
     {
-        return mTail;
+        return mLast;
     }
 
     bool contains(const Node* node) const
@@ -43,10 +43,10 @@ public:
         if (node == nullptr)
             return false;
 
-        return node->next != nullptr || node->prev != nullptr || node == mHead;
+        return node->next != nullptr || node->prev != nullptr || node == mTop;
     }
 
-    virtual void insertAfter(Node* node, Node* basis)
+    virtual void insertLineNode(Node* node, Node* basis)
     {
         if (basis == nullptr)
         {
@@ -65,10 +65,10 @@ public:
             node->next->prev = node;
 
         if (node->next == nullptr)
-            mTail = node;
+            mLast = node;
     }
 
-    virtual void erase(Node* node)
+    virtual void removeLineNode(Node* node)
     {
         if (node == nullptr)
             return;
@@ -76,63 +76,63 @@ public:
         if (node->prev != nullptr)
             node->prev->next = node->next;
 
-        else if (node == mHead)
-            mHead = node->next;
+        else if (node == mTop)
+            mTop = node->next;
 
         if (node->next != nullptr)
             node->next->prev = node->prev;
 
-        else if (node == mTail)
-            mTail = node->prev;
+        else if (node == mLast)
+            mLast = node->prev;
 
         node->next = nullptr;
         node->prev = nullptr;
     }
 
-    virtual void pushBack(Node* node)
+    virtual void addLastLineNode(Node* node)
     {
         if (node == nullptr)
             return;
 
-        if (mTail != nullptr)
+        if (mLast != nullptr)
         {
-            mTail->next = node;
-            node->prev = mTail;
+            mLast->next = node;
+            node->prev = mLast;
         }
         else
         {
-            mHead = node;
+            mTop = node;
         }
 
-        mTail = node;
+        mLast = node;
     }
 
-    virtual void pushFront(Node* node)
+    virtual void addTopLineNode(Node* node)
     {
         if (node == nullptr)
             return;
 
-        if (mHead != nullptr)
+        if (mTop != nullptr)
         {
-            mHead->prev = node;
-            node->next = mHead;
+            mTop->prev = node;
+            node->next = mTop;
         }
         else
         {
-            mTail = node;
+            mLast = node;
         }
 
-        mHead = node;
+        mTop = node;
     }
 
-    virtual void clear()
+    virtual void listClean()
     {
-        while (mHead != nullptr)
-            erase(mHead);
+        while (mTop != nullptr)
+            erase(mTop);
     }
 
 protected:
-    Node* mHead;
-    Node* mTail;
+    Node* mTop;
+    Node* mLast;
 };
-static_assert(sizeof(LineNodeMgr<void>) == 0xC);
+static_assert(sizeof(LineNodeMgr<void>) == 0xC, "LineNodeMgr size mismatch");

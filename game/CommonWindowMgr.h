@@ -6,6 +6,13 @@
 #include <heap/seadDisposer.h>
 #include <layer/aglRenderInfo.h>
 
+/*
+CommonWindowMgr::~CommonWindowMgr()
+CommonWindowMgr::~CommonWindowMgr()
+
+TODO: this class allegedly has no other methods. so everything below `draw` here needs to be checked
+*/
+
 class CommonWindowMgr
 {
     // createInstance()                             Address: 0x024BC444
@@ -46,7 +53,7 @@ public:
 
     void open(
         CommonWindow::Type type,
-        SysController::Id controller_id = SysController::cId_CafeDRC_SinglePlayer,
+        SystemController::ID controller_id = SystemController::cID_CafeDRC_SinglePlayer,
         CommonWindow::Type msg_text_type = CommonWindow::cDefaultMsgTextType
     )
     {
@@ -130,13 +137,13 @@ public:
         return mCommonWindow.mIsDoneOutQuickSaveAnime;
     }
 
-private:
+protected:
     CommonWindow                mCommonWindow;
     sead::SafeArray<
-        SysControllerWrapper,
-        SysController::cId_Max
+        SystemControllerWrapper,
+        SystemController::cID_Max
     >                           mControllers;
-    SysController::Id           mCurrentControllerId;
+    SystemController::ID        mCurrentControllerId;
     bool                        mIsActive;
 };
-static_assert(sizeof(CommonWindowMgr) == 0x22B8);
+static_assert(sizeof(CommonWindowMgr) == 0x22B8, "CommonWindowMgr size mismatch");

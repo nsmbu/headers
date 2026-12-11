@@ -1,11 +1,37 @@
 #pragma once
 
-#include <graphics/Mii_SlotID.h>
+#include <game/PlayerInfo.h>
 #include <player/PlayerModel.h>
 
 #include <common/aglTextureData.h>
 
-class ModelFFL;
+namespace Mii {
+
+class Model;
+
+} // namespace Mii
+
+/*
+MiiModel::createMiiModel_(sead::Heap*)
+MiiModel::createCapModel_(sead::PtrArray<ModelRes>*)
+MiiModel::getTextureData_(agl::TextureData*, AnimModelEx<3, 2, 4, 0, 0>*, MiiModel::BodyTextureNo)
+MiiModel::updateMiiModel_(sead::Matrix34<float> const&)
+MiiModel::isCapModelDraw_() const
+MiiModel::drawMiiModel_()
+MiiModel::changeMiiFaceLightTexture_()
+MiiModel::setDoorDarkBlack_(float)
+MiiModel::setDoorDarkWhite_(float)
+
+MiiModel::updateFaceExpressionAnime_()
+MiiModel::updateCapModel_(sead::Matrix34<float> const&)
+
+MiiModel::drawCapModel_()
+MiiModel::changeTextureSetPlayerMode_()
+
+MiiModel::removeStarColorAnmImpl_(AnimModelBase*, AnimModelBase*)
+
+MiiModel::setCapModelTexturePatternAnm_(float, bool)
+*/
 
 // vtbl Address: 0x10174D6C
 class MiiModel : public PlayerModel
@@ -29,73 +55,75 @@ public:
 
 public:
     // Address: 0x029735D8
-    MiiModel(Type type, PlayerMode mode, SceneType scene_type, PlayerCharacter color, Mii::SlotID slot_id, sead::Heap* ffl_tmp_heap, bool override_lightmap);
+    MiiModel(PlayerModelType type, PlayerMode mode, Renderer::SceneType scene_type, PlayerInfo::PlayerColor color, PlayerInfo::MiiSelectID select_id, /* u32, */ sead::Heap* ffl_tmp_heap, bool override_lightmap /*, bool */);
+    // Address: 0x0297548C
+    ~MiiModel() override { }
 
     // Address: 0x02973800
-    void play() override;
+    void playAnimation() override;
 
     // Address: 0x029738CC
     void draw() override;
 
     // Address: 0x02973908
-    void setModelRenderPass(s32 idx_opa, s32 idx_xlu) override;
+    void setDrawPriority(DrawPriorityOpa prio_opa, DrawPriorityXlu prio_xlu) override;
     // Address: 0x029739B0
-    void setModelG3dRenderFlag(u32 flag) override;
+    void setDrawFlag(u32 flag) override;
 
     // Address: 0x02973BA0
-    void setColorType(ColorType color_type, bool keep_head_konst3) override;
+    void setBodyColorType(BodyColorType color_type, bool keep_head_konst3) override;
 
     // Address: 0x02973EB4
-    void setMiiColor(PlayerCharacter mii_color) override;
+    void setMiiBodyColor(PlayerInfo::PlayerColor mii_color) override;
 
-    void setMiiCapVisible(bool visible) override
+    void setWearCapMii(bool wear) override
     {
-        mIsCapVisible = visible;
+        mWearCapMii = wear;
     }
 
-    bool isMiiCapVisible() override
+    bool isWearCapMii() override
     {
-        return mIsCapVisible;
+        return mWearCapMii;
     }
 
     // Address: 0x02974354
-    void calcImpl() override;
+    void calcCore_() override;
 
     // Address: 0x0297444C
-    void setBodyID(BodyType id) override;
+    void setBodyType_(BodyType id) override;
     
     // Address: 0x029744EC
-    void setTexAnmTypeImpl(TexAnmType type) override;
+    void setFaceExpressionImpl_(PlayerAnm::FaceExpression type) override;
 
     // Address: 0x0297453C
-    bool setPersonalAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id, bool body) override;
+    bool setPersonalAnm_(/* f32*, */ ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id, bool body) override;
     // Address: 0x029748B4
-    bool setPersonalRideAnm(ModelResource** anm_res, sead::BufferedSafeString* anm_name, s32 anm_id) override;
+    bool setPersonalRideAnm_(/* f32*, */ ModelRes** anm_res, sead::BufferedSafeString* anm_name, PlayerAnmLabel::AnmType anm_id) override;
 
     // Address: 0x029749F0
-    f32 getAimMotionShareScale() override;
+    f32 getAimMotionShareScale_() override;
 
     // Address: 0x02974ADC
-    void onPMusaChange() override;
+    void playInfinityFlyingColorAnm() override;
 
     // Address: 0x02974B68
-    void setStarAnm() override;
+    void setStarColorAnm_() override;
     // Address: 0x02974CD0
-    void removeStarAnm_NowBodyID() override;
+    void removeStarColorAnm_() override;
     // Address: 0x02974CDC
-    void removeStarAnm_OldBodyID() override;
+    void removeOldStarColorAnm_() override;
 
     // Address: 0x02974D18
-    f32 getStoopOffsetTarget() override;
+    f32 getStoopOffset_() override;
 
-    f32 getTevColor0Alpha(s32 idx_material) override
+    f32 getHeadTevColor0Alpha(s32 idx_material) const override
     {
-        return mTevColor0Alpha[idx_material];
+        return mHeadTevColor0Alpha[idx_material];
     }
 
-    void setTevColor0Alpha(s32 idx_material, f32 value) override
+    void setHeadTevColor0Alpha(s32 idx_material, f32 value) override
     {
-        mTevColor0Alpha[idx_material] = value;
+        mHeadTevColor0Alpha[idx_material] = value;
     }
 
     // Address: 0x02974D7C
@@ -104,16 +132,16 @@ public:
     void setTevKColor3(f32 value) override;
 
 protected:
-    ModelResource*                          mMiiAnmRes;
-    PlayerCharacter                         mColor;
-    Mii::SlotID                             mSlotID;
-    ModelFFL*                               mFaceModel;
+    ModelRes*                               mMiiAnmRes;
+    PlayerInfo::PlayerColor                 mColor;
+    PlayerInfo::MiiSelectID                 mSelectID;
+    Mii::Model*                             mFaceModel;
     agl::TextureData                        mEnvTexture_Star;
     agl::TextureData                        mEnvTexture_P;
     f32                                     mHeadPatAnmFrame;
     f32                                     mHeadPatAnmRate;
-    FrameCtrl::PlayMode                     mHeadPatAnmPlayMode;
-    sead::SafeArray<f32, cMaterialMaxNum>   mTevColor0Alpha;
+    FrameControl::PlayMode                  mHeadPatAnmPlayMode;
+    sead::SafeArray<f32, cMaterialMaxNum>   mHeadTevColor0Alpha;
     ModeHeadType                            mNowModeHeadType;
     ModeHeadType                            mOldModeHeadType;
     sead::SafeArray<
@@ -122,6 +150,6 @@ protected:
     >                                       mModeHeadModelArray;
     AnimModel*                              mModeHeadModel;
     sead::BitFlag16                         mModeHeadTypeLoadFlag;
-    bool                                    mIsCapVisible;
+    bool                                    mWearCapMii;
 };
-static_assert(sizeof(MiiModel) == 0x3A8);
+static_assert(sizeof(MiiModel) == 0x3A8, "MiiModel size mismatch");

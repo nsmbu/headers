@@ -1,6 +1,6 @@
 #pragma once
 
-#include <utility/Angle3.h>
+#include <utility/Angle.h>
 
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>
@@ -9,6 +9,7 @@
 
 class Model;
 
+// vtbl Address: 0x100E5EB8
 class CoinOrigin : public sead::IDisposer
 {
     // createInstance()                             Address: 0x0269873C
@@ -22,19 +23,24 @@ class CoinOrigin : public sead::IDisposer
 public:
     // Address: 0x02698624
     CoinOrigin();
+    // Address: 0x02699370
+    ~CoinOrigin() override;
 
     // Address: 0x026987C8
-    void initialize(sead::Heap* heap = nullptr);
+    void prepare(sead::Heap* heap);
 
     // Address: 0x02698BEC
-    void pushBackDrawMethod();
+    void areaIn();
     // Address: 0x02698DA0
-    void removeDrawMethod();
+    void areaOut();
 
     // Address: 0x02698DB0
-    void update();
+    void execute();
     // Address: 0x02698DE4
-    void draw();
+    void gather();
+
+    // Address: 0x02698EC4
+    void draw(const agl::lyr::RenderInfo& render_info);
 
     const Angle& getCoinAngle() const
     {
@@ -46,14 +52,11 @@ public:
         return Angle3(0, mCoinAngle, 0);
     }
 
-private:
+protected:
     // Address: 0x026988F0
-    void calcMdl_();
+    void updateModel_();
 
-    // Address: 0x02698EC4
-    void apply_(const agl::lyr::RenderInfo& render_info);
-
-private:
+protected:
     Angle                   mCoinAngle;
     Model*                  mModelCoin;
     Model*                  mModelBlueCoin;
@@ -61,4 +64,4 @@ private:
     sead::OrthoCamera       mCamera;
     agl::lyr::DrawMethod    mDrawMethod;
 };
-static_assert(sizeof(CoinOrigin) == 0x170);
+static_assert(sizeof(CoinOrigin) == 0x170, "CoinOrigin size mismatch");

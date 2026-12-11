@@ -9,12 +9,17 @@
 class ParallelExecuter;
 class PtclMgr;
 
+// reworked into nn::vfx in Ounce
+
 // vtbl Address: 0x10058B74
 class PtclParallelExecuter : public sead::IDisposer
 {
 public:
     static const s32 cExecuterNum = 2;
     static const s32 cEmitterMaxNum = 256;
+
+    // Address: 0x022ACA14
+    static s32 compare(const nw::eft::EmitterInstance* a, const nw::eft::EmitterInstance* b);
 
 protected:
     enum Step
@@ -53,4 +58,4 @@ protected:
     >                       mEmitter;
     sead::AtomicU32         mEmitterCurrentIdx;
 };
-static_assert(sizeof(PtclParallelExecuter) == 0x438);
+static_assert(sizeof(PtclParallelExecuter) == 0x438, "PtclParallelExecuter size mismatch");

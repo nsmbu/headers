@@ -5,6 +5,9 @@
 #include <nw/snd/snd_FxDelay.h>
 #include <nw/snd/snd_FxReverbHi.h>
 
+// Cafe only.
+
+// TODO
 class AudFxSocket
 {
 public:

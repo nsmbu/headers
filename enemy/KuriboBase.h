@@ -1,17 +1,23 @@
 #pragma once
 
 #include <actor/Profile.h>
-#include <collision/ActorCollisionDrcTouchCallback.h>
+#include <collision/DrcTouchCallBack.h>
 #include <enemy/Enemy.h>
-#include <enemy/EnemyBoyoMgr.h>
-#include <enemy/EnemyChibiYoshiEatData.h>
-#include <enemy/EnemyEatData.h>
+#include <enemy/EnemyBoyonMgr.h>
+#include <enemy/EnemyChibiEatCallback.h>
+#include <enemy/EnemyEatCallback.h>
 #include <enemy/MiddleKuribo.h>
-#include <graphics/AnimExpDecayCalcRatio.h>
+#include <graphics/AnimMatrixInterpolate.h>
 
-class JointBlendModel;
-class ModelResource;
+class InterpolateAnimModelBase;
+typedef InterpolateAnimModelBase InterpolateAnimModel;
+class ModelRes;
 class TexturePatternAnimation;
+
+/*
+KuriboBase::cModelName
+KuriboBase::cModelAnimName
+*/
 
 // vtbl Address: 0x100916DC
 class KuriboBase : public Enemy
@@ -22,26 +28,29 @@ class KuriboBase : public Enemy
 
 protected:
     // vtbl Address: 0x10091CD4
-    class DrcTouchCB : public ActorCollisionDrcTouchCallback
+    class KuriboDrcTouchCallBack : public DrcTouchCallBack
     {
     public:
         // Address: 0x023DDBF8
-        bool ccSetTouchNormal(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
+        bool startTouchCollision(Collision* cc, const sead::Vector2f& pos) override;
         // Address: 0x023DDC90
-        void ccOnTouch(ActorCollisionCheck* cc, const sead::Vector2f& pos) override;
+        void startTouchCollisionSe(Collision* cc, const sead::Vector2f& pos) override;
     };
-    static_assert(sizeof(DrcTouchCB) == sizeof(ActorCollisionDrcTouchCallback));
+    static_assert(sizeof(KuriboDrcTouchCallBack) == sizeof(DrcTouchCallBack), "KuriboBase::KuriboDrcTouchCallBack size mismatch");
 
     enum ModelType
     {
         cModelType_Normal = 0,
-        cModelType_Kakibo,
+        cModelType_Kakibo = 1,
+
         cModelType_Num
     };
 
 public:
     // Address: 0x023DAF04
-    KuriboBase(const ActorCreateParam& param);
+    KuriboBase(const ActorCreateParameter& param);
+    // Address: 0x023DE688
+    ~KuriboBase() override { }
 
 protected:
     // Address: 0x023DB070
@@ -51,106 +60,118 @@ protected:
     // Address: 0x023DBE14
     bool draw() override;
     // Address: 0x023DE5F4
-    Result doDelete() override;
+    Result destroy() override;
 
-    void blockHitInit_() override
+    // Address: 0x023dE5FC
+    void blockHitInit() override
     {
         if (mBlockHitImmune)
             return;
 
-        Enemy::blockHitInit_();
+        Enemy::blockHitInit();
     }
 
 public:
     // Address: 0x023DBE44
-    void calcMdl_Base() override;
+    void updateByOther() override;
 
     // Address: 0x023DBE54
-    static void normal_collcheck(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other);
+    static void checkCollisionCallback(Collision* cc_self, Collision* cc_other);
 
     // Address: 0x023DBF0C
-    void vsEnemyHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
-
+    void normalVsEnHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023DBFB0
-    void vsPlayerHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
-
+    void normalVsPlHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023DC0C4
-    void vsYoshiHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsYoshiHitCheck(Collision* cc_self, Collision* cc_other) override;
+
     // Address: 0x023DC1E8
-    void hitYoshiEat(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void hitYoshiEat(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023DC2B4
-    bool hitCallback_YoshiHipAttk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackYoshiHipAttk(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x023DC3B4
-    void vsChibiYoshiHitCheck_Normal(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    void normalVsChibiHitCheck(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023DC3C4
-    bool hitCallback_ChibiYoshiUnk(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool hitCallbackChibiMouth(Collision* cc_self, Collision* cc_other) override;
     // Address: 0x023DC490
-    void setAwaHit(Actor* awa) override;
+    void enemyChibiBubbleHit_(Actor* awa) override;
 
+    // Address: 0x023DE60C
     virtual void initialize()
     {
     }
 
-    virtual void calcModel()
+    // Address: 0x023DE610
+    virtual void kuriboLastExecute()
     {
     }
 
+    // Address: 0x023DE614
     virtual void drawModel()
     {
     }
 
-    virtual void setTurnByEnemyHit(Actor* actor_self, Actor* actor_other)
+    // Address: 0x023DE618
+    virtual void setTurnByEnemyHit(Actor* self, Actor* other)
     {
     }
 
     // Address: 0x023DC9B4
-    virtual void setTurnByPlayerHit(Actor*);
+    virtual void setTurnByPlayerHit(Actor* player);
 
+    // Address: 0x023DE61C
     virtual void setWalkSpeed()
     {
     }
 
+    // Address: 0x023DE620
     virtual void walkEffect()
     {
     }
 
     // Address: 0x023DCA88
-    virtual void reactFumiProc(Actor* player);
+    virtual void reactFumiProc(const Actor& player);
 
     // Address: Deleted
-    virtual void reactMameFumiProc(Actor* player)
+    virtual void reactMameFumiProc(const Actor& player)
     {
     }
 
-    virtual void reactSpinFumiProc(Actor* player)
+    // Address: 0x023DE624
+    virtual void reactSpinFumiProc(const Actor& player)
     {
-        setDeathInfo_SpinFumi(player);
+        setDeathInfoSpinFumi(player);
     }
 
-    virtual void reactYoshiFumiProc(Actor* yoshi)
+    // Address: 0x23DE628
+    virtual void reactYoshiFumiProc(const Actor& yoshi)
     {
         if (mParentMiddleKuribo != nullptr)
             mParentMiddleKuribo->_1b0c++;
 
-        setDeathInfo_YoshiFumi(yoshi);
+        setDeathInfoYoshiFumi(yoshi);
     }
 
-    virtual void balloonCollCheck(ActorCollisionCheck* cc_other)  // Seems to detach the actor from its balloon in Kuribo
+    // Address: 0x023DE644
+    virtual void cutBalloon(Collision* cc_other)
     {
     }
 
-    virtual bool disallowDrcTouchOnGround() // I think
-    {
-        return false;
-    }
-
-    virtual bool vf54C()
+    // Address: 0x023DE648
+    virtual bool isBalloonState() const
     {
         return false;
     }
 
-    virtual bool vf554()    // Checks if current state ID is StateID_Touch in Kuribo
+    // Address: 0x023DE650
+    virtual bool isBornSplit() const
+    {
+        return false;
+    }
+
+    // Address: 0x023DE658
+    virtual bool isOldStateJump() const
     {
         return false;
     }
@@ -158,95 +179,100 @@ public:
     // Address: 0x023DCAC4
     void yoganSplashEffect(const sead::Vector3f& pos) override;
 
-    // StateID_Walk         Address: 0x10204814
-    // initializeState_Walk Address: 0x023DCB48
-    // executeState_Walk    Address: 0x023DCC38
-    // finalizeState_Walk   Address: 0x023DE660
+    // StateID_Walk                 Address: 0x10204814
+    // initializeState_Walk         Address: 0x023DCB48
+    // executeState_Walk            Address: 0x023DCC38
+    // finalizeState_Walk           Address: 0x023DE660
     DECLARE_STATE_VIRTUAL_ID_BASE(KuriboBase, Walk)
-    // StateID_Turn         Address: 0x10204838
-    // initializeState_Turn Address: 0x023DCDC4
-    // executeState_Turn    Address: 0x023DCE60
-    // finalizeState_Turn   Address: 0x023DE664
+    // StateID_Turn                 Address: 0x10204838
+    // initializeState_Turn         Address: 0x023DCDC4
+    // executeState_Turn            Address: 0x023DCE60
+    // finalizeState_Turn           Address: 0x023DE664
     DECLARE_STATE_VIRTUAL_ID_BASE(KuriboBase, Turn)
-    // StateID_Touch            Address: 0x1020485C
-    // initializeState_Touch    Address: 0x023DCF90
-    // executeState_Touch       Address: 0x023DCFE8
-    // finalizeState_Touch      Address: 0x023DD288
-    DECLARE_STATE_VIRTUAL_ID_BASE(KuriboBase, Touch)    // I believe this is the state for bouncing back when touched using DRC
+    // StateID_Jump                 Address: 0x1020485C
+    // initializeState_Jump         Address: 0x023DCF90
+    // executeState_Jump            Address: 0x023DCFE8
+    // finalizeState_Jump           Address: 0x023DD288
+    DECLARE_STATE_VIRTUAL_ID_BASE(KuriboBase, Jump)
     // StateID_TrplnJump            Address: 0x10204880
     // initializeState_TrplnJump    Address: 0x023DD294
     // executeState_TrplnJump       Address: 0x023DD2D8
     // finalizeState_TrplnJump      Address: 0x023DE668
     DECLARE_STATE_VIRTUAL_ID_BASE(KuriboBase, TrplnJump)
 
-    // StateID_DieOther         Address: 0x102048A4
-    // initializeState_DieOther Address: 0x023DD444
-    // executeState_DieOther    Address: 0x023DD620
-    // finalizeState_DieOther   Address: 0x023DD63C
+    // StateID_DieOther             Address: 0x102048A4
+    // initializeState_DieOther     Address: 0x023DD444
+    // executeState_DieOther        Address: 0x023DD620
+    // finalizeState_DieOther       Address: 0x023DD63C
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(KuriboBase, DieOther)
-    // StateID_DieFall          Address: 0x102048C8
-    // initializeState_DieFall  Address: 0x023DD640
-    // executeState_DieFall     Address: 0x023DD6D0
-    // finalizeState_DieFall    Address: 0x023DD704
+    // StateID_DieFall              Address: 0x102048C8
+    // initializeState_DieFall      Address: 0x023DD640
+    // executeState_DieFall         Address: 0x023DD6D0
+    // finalizeState_DieFall        Address: 0x023DD704
     DECLARE_STATE_VIRTUAL_ID_OVERRIDE(KuriboBase, DieFall)
 
     // Address: 0x023DD708
-    static JointBlendModel* createModel(ModelResource* mdl_res, const sead::SafeString& name, bool not_set_walk_anm);
+    static InterpolateAnimModel* createKuriboModel(ModelRes* mdl_res, const sead::SafeString& name, bool not_set_walk_anm);
 
     // Address: 0x023DD7E4
     virtual void setWalkAnm();
 
-    virtual bool isWakidashi() const
+    // Address: 0x023DE66C
+    virtual bool isWakidashi_() const
     {
         return false;
     }
 
     // Address: Deleted
-    virtual u32 vf5CC()
+    virtual bool isDamageInvalid_()
     {
-        return 0;
+        return false;
     }
 
-    virtual bool isBgmSync() const
+    // Address: 0x023DE674
+    virtual bool isBgmSync_() const
     {
         return true;
     }
 
-    virtual void onDrcTouch()
+    // Address: 0x023DE67C
+    virtual void actorDrcTouch_()
     {
     }
 
     // Address: Deleted
-    virtual void resetCcDrcTouch()
+    virtual void adjustDrcCcSize_()
     {
     }
 
-    virtual void calcDrcTouch()
+    // Address: 0x023DE680
+    virtual void doTouchAction_()
     {
     }
 
-    virtual void setWalkState()
+    // Address: 0x023DE684
+    virtual void changeWalkState_()
     {
     }
 
     // Address: 0x023DD97C
-    void reviveCollisionCheck() override;
+    void reviveCc() override;
     // Address: 0x023DDA28
-    void removeCollisionCheck() override;
+    void removeCc() override;
 
     // Address: 0x023DDAB4
-    bool setDamage(ActorCollisionCheck* cc_self, ActorCollisionCheck* cc_other) override;
+    bool setDamage(Collision* cc_self, Collision* cc_other) override;
 
     // Address: 0x023DDBA8
     void allEnemyDeathEffSet() override;
 
 protected:
     // Address: 0x023DC4AC
-    void calcModelBase_(JointBlendModel* blend_model);
+    void calcKuriboModel(/* InterpolateAnimModelEx<2, 1, 0, 0, 0>* */ InterpolateAnimModel* blend_model);
 
-    void calcModelBase_()
+    void calcKuriboModel()
     {
-        calcModelBase_(mBlendModel);
+        calcKuriboModel(mBlendModel);
     }
 
     // Address: 0x023DB42C
@@ -259,24 +285,24 @@ protected:
     void setCcLine_();
 
     // Address: 0x023DB4E8
-    bool checkGround_();
+    bool isFoot_();
 
     // Address: 0x023DB588
-    void landonEffect_();
+    void setRyusaEffect_();
 
     // Address: 0x023DBA74
-    u8 checkBgIn_();
+    u8 checkUmari_();
 
     // Address: 0x023DBB48
-    void setDeathInfo_Hasami_();
+    void setDeathInfoHasami_();
 
 protected:
-    ModelResource*              mModelResource;
-    JointBlendModel*            mBlendModel;
+    ModelRes*                   mModelRes;
+    InterpolateAnimModel*       mBlendModel;
     TexturePatternAnimation*    mTexAnim;
-    AnimExpDecayCalcRatio       mCalcRatio;
+    AnimMatrixInterpolate       mCalcRatio;
     MiddleKuribo*               mParentMiddleKuribo;
-    ActorCollisionCheck         mCollisionCheckDrcTouch;
+    Collision                   mCollisionDrcTouch;
     f32                         mWalkAnmRate;               // Stored, but never read
     f32                         mZOffset;
     f32                         mKakiboHaScale;
@@ -291,10 +317,10 @@ protected:
     s8                          mSubstate;
     bool                        mDisableScreenOutCheck;
     f32                         mEnemyHitRevX;
-    EnemyEatData                mEatData;
-    EnemyChibiYoshiEatData      mChibiYoshiEatData;
-    EnemyBoyoMgr                mBoyoMgr;
-    DrcTouchCB                  mDrcTouchCallback;
+    EnemyEatCallback            mEatCallback;
+    ChibiEatCallback            mChibiEatCallback;
+    EnemyBoyonMgr               mBoyonMgr;
+    KuriboDrcTouchCallBack      mDrcTouchCallBack;
 
 public:
     static const s32 cTurnSpeed = 0x2000000;
@@ -311,11 +337,11 @@ public:
     static const f32 cMaxSpeedY;
 
     // Address: 0x10091660
-    static const ActorCreateInfo cActorCreateInfo;
+    static const ActorData cActorData;
 
     // Address: 0x10091684
-    static const ActorCollisionCheck::CollisionData cCcData_Normal;
+    static const Collision::CollisionData cCollisionData;
     // Address: 0x100916B0
-    static const ActorCollisionCheck::CollisionData cCcData_DrcTouch;
+    static const Collision::CollisionData cDrcCollisionData;
 };
-static_assert(sizeof(KuriboBase) == 0x1A88);
+static_assert(sizeof(KuriboBase) == 0x1A88, "KuriboBase size mismatch");

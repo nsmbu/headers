@@ -1,6 +1,6 @@
 #pragma once
 
-#include <graphics/ModelFFL.h>
+#include <graphics/ModelMii.h>
 
 #include <container/seadPtrArray.h>
 #include <layer/aglDrawMethod.h>
@@ -21,21 +21,21 @@ public:
     void initialize(sead::Heap* heap = nullptr);
 
     // Address: 0x024E9C04
-    void pushBack(ModelFFL* model);
+    void entryMii(Mii::Model* model);
     // Address: 0x024E9CB8
-    void pushBack(sead::Event* event);
+    void entryEvent(sead::Event* event);
 
     // Address: 0x024E9D6C
     void calc();
 
-private:
+protected:
     // Address: 0x024E9E08
     void initializeGpu_();
 
     // Address: 0x024E9EC4
     void initializeGpuDrawMethod_(const agl::lyr::RenderInfo& render_info);
 
-private:
+protected:
     enum ElementType
     {
         cElementType_ModelFFL = 0,
@@ -45,7 +45,7 @@ private:
 
     struct Element
     {
-        Element(ModelFFL* model)
+        Element(Mii::Model* model)
             : type(cElementType_ModelFFL)
             , element(model)
         {
@@ -69,6 +69,6 @@ private:
     agl::lyr::DrawMethod                mDrawMethod;
     sead::CriticalSection               mCriticalSection;
 };
-static_assert(sizeof(ModelGpuInitializer) == 0x3A8);
+static_assert(sizeof(ModelGpuInitializer) == 0x3A8, "ModelGpuInitializer size mismatch");
 
-}
+} // namespace Mii

@@ -1,125 +1,47 @@
 #pragma once
 
+#include <host_io/IHioNode.h>
+#include <scroll/ScrollCustom.h>
+#include <scroll/ZoomType.h>
 #include <utility/Direction.h>
 
 #include <heap/seadDisposer.h>
 #include <math/seadBoundBox.h>
 
-class BgScrollMgr;
+/*
+BgScrollMgr::reflect_()
+BgScrollMgr::updateCache_()
+BgScrollMgr::initialize(unsigned char, unsigned char, unsigned char)
+BgScrollMgr::pushLimitCtrl(LimitControl const&)
+BgScrollMgr::validateLimitSpeedKun(bool)
+BgScrollMgr::pushZoomCtrl(ZoomControl const&)
+BgScrollMgr::setAutoScrollCtrl(AutoScrollControl const&)
+BgScrollMgr::secondInit()
+BgScrollMgr::calc(bool)
+BgScrollMgr::calcCore_()
+BgScrollMgr::getMaxZoomForMapper() const
+BgScrollMgr::addVisiblePosX(float)
+BgScrollMgr::addVisiblePosY(float)
+BgScrollMgr::getAutoScrollStat() const
+BgScrollMgr::isValidCoinEditKey() const
+BgScrollMgr::validateCoinEditKey()
+BgScrollMgr::invalidateCoinEditKey()
+*/
 
-// This is actually in a different file
-class ScrollEffectMgr
+class ZoomAdjuster;
+
+class BgScrollMgr : public IHioNode
 {
-public:
-    ScrollEffectMgr(BgScrollMgr* scroll_mgr);
-
-public:
-    u32 _0[0x3c / sizeof(u32)];
-    struct // This should be a separate class
-    {
-        u32 _0;
-        f32 _4;
-        f32 _8;
-        u32 _c;
-        f32 _10;
-        f32 _14;
-    } _3c;
-};
-static_assert(sizeof(ScrollEffectMgr) == 0x54);
-
-enum ZoomType
-{
-    cZoomType_Normal = 0,
-    cZoomType_TrackY,
-    cZoomType_ExpandY,
-    cZoomType_Static,
-    cZoomType_Static_TrackY,
-    cZoomType_5,
-    cZoomType_TrackX,
-    cZoomType_ExpandX
-};
-static_assert(sizeof(ZoomType) == 4, "ZoomType size mismatch");
-
-class ZoomHioData
-{
-public:
-    // Address: 0x029B0EBC
-    f32 getZoomTargetMin_Common(bool) const;
-    // Address: 0x029B0FF8
-    f32 getZoomTargetMid_Common(bool) const;
-    // Address: 0x029B113C
-    f32 getZoomTargetMax_Common(bool) const;
-
-    // Address: 0x029B1288
-    f32 getZoomSpreadLine(bool) const;
-    // Address: 0x029B13D8
-    f32 getZoomSpreadLine2(bool) const;
-    // Address: 0x029B1528
-    f32 getZoomShrinkLine2(bool) const;
-    // Address: 0x029B1678
-    f32 getZoomShrinkLine(bool) const;
-
-private:
-    ZoomType    mZoomType;
-    u8          mZoomID;
-};
-static_assert(sizeof(ZoomHioData) == 8);
-
-class ZoomHio
-{
-public:
-    // Address: 0x029B00D4
-    ZoomHioData* getZoomHioData() const;
-};
-
-class TrackingMgr : public ZoomHio
-{
-public:
-    // Address: 0x029AEB28
-    f32 adjustZoomTarget(f32 zoom) const;
-
-    f32 getZoomTargetMin(bool param_1 = false) const
-    {
-        return adjustZoomTarget(getZoomHioData()->getZoomTargetMin_Common(param_1));
-    }
-
-    f32 getZoomTargetMid(bool param_1 = false) const
-    {
-        return adjustZoomTarget(getZoomHioData()->getZoomTargetMid_Common(param_1));
-    }
-
-    f32 getZoomTargetMax(bool param_1 = false) const
-    {
-        return adjustZoomTarget(getZoomHioData()->getZoomTargetMax_Common(param_1));
-    }
-
-    f32 getZoomSpreadLine(bool param_1 = false) const
-    {
-        return getZoomHioData()->getZoomSpreadLine(param_1);
-    }
-
-    f32 getZoomSpreadLine2(bool param_1 = false) const
-    {
-        return getZoomHioData()->getZoomSpreadLine2(param_1);
-    }
-
-    f32 getZoomShrinkLine2(bool param_1 = false) const
-    {
-        return getZoomHioData()->getZoomShrinkLine2(param_1);
-    }
-
-    f32 getZoomShrinkLine(bool param_1 = false) const
-    {
-        return getZoomHioData()->getZoomShrinkLine(param_1);
-    }
-};
-
-class BgScrollMgr
-{
-    // sInstance    Address: 0x101E7C54
+    // createInstance()                             Address: 0x029A60E4
+    // deleteInstance()                             Address: Deleted
+    // sInstance                                    Address: 0x101E7C54
+    // SingletonDisposer_::~SingletonDisposer_()    Address: 0x029A6E90
+    // SingletonDisposer_::sStaticDisposer          Address: 0x101E7C58
+    // SingletonDisposer_::vtbl                     Address: 0x1017B6B0
     SEAD_SINGLETON_DISPOSER(BgScrollMgr)
 
 public:
+    // Address: 0x029A5EA8
     BgScrollMgr();
 
     f32 getZoom() const { return mZoom; }
@@ -138,28 +60,28 @@ public:
     f32 getScreenCenterY() const { return mScreenCenterY; }
     f32 getScreenBottom() const { return mScreenBottom; }
 
-    ScrollEffectMgr& getScrollEffectMgr() { return mScrollEffectMgr; }
-    const ScrollEffectMgr& getScrollEffectMgr() const { return mScrollEffectMgr; }
+    ScrollCustom& getScrollEffectMgr() { return mScrollEffectMgr; }
+    const ScrollCustom& getScrollEffectMgr() const { return mScrollEffectMgr; }
 
     // Address: 0x029A6400
-    DirType getAreaScrollDir() const;
+    Dir getScrollDirMain() const;
 
     // Address: 0x029A6D40
-    f32 getBgCenterYPos() const;
+    f32 calcDistantViewModelPosY3D() const;
 
     // Address: 0x029A6DC4
-    bool isScrollMeterEnable() const;
+    bool isStartDemo() const;
 
     // Address: 0x029A6DE0
-    ZoomType getZoomType() const;
+    ZoomType getNowZoomType() const;
 
     // Address: 0x029A6E24
-    DirType getAreaScrollDirSub() const;
+    Dir getScrollDirSub() const;
 
     // Address: 0x029A6E40
-    void postDemoIn();
+    void releaseLimitForAppearDemo();
 
-private:
+protected:
     f32                 mZoom;
     f32                 mZoomPrev;
     sead::BoundBox2f    mScroll;
@@ -181,12 +103,12 @@ private:
     void*               mMaxStopMgr;
     void*               mZoomAreaMgr;
     void*               mKyokaiVelMgr;
-    TrackingMgr*        mTrackingMgr;
+    ZoomAdjuster*       mZoomAdjuster;
     void*               _bc;
     void*               _c0;
     void*               mAutoScrollMgr;
     void*               mConfigMgr;
     u32                 mScrollLimitInfo[0x2c / sizeof(u32)];
-    ScrollEffectMgr     mScrollEffectMgr;
+    ScrollCustom     mScrollEffectMgr;
 };
-static_assert(sizeof(BgScrollMgr) == 0x14C);
+static_assert(sizeof(BgScrollMgr) == 0x14C, "BgScrollMgr size mismatch");

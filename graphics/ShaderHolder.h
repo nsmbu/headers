@@ -4,6 +4,8 @@
 #include <container/seadStrTreeMap.h>
 #include <heap/seadDisposer.h>
 
+// I think most of these got nuked in Ounce, or they are in the wrong class
+
 class ShaderHolder
 {
     // createInstance()                             Address: 0x024FDEC0
@@ -19,9 +21,9 @@ public:
     ShaderHolder();
 
     // Address: 0x024FE274
-    void initialize(sead::Heap* heap);
+    void prepare(sead::Heap* heap);
 
-private:
+protected:
     // Address: 0x024FDF40
     agl::ShaderProgramArchive* createShaderArchive_(const sead::SafeString& filename, sead::Heap* heap) const;
     // Address: 0x024FE030
@@ -38,7 +40,7 @@ public:
     // Address: 0x024FE608
     const agl::ShaderProgram* getNw4fBasicShaderProgram() const;
 
-private:
+protected:
     sead::FixedStrTreeMap<64, agl::ShaderProgramArchive*, 32> mShaderArchiveTreeMap;
 };
-static_assert(sizeof(ShaderHolder) == 0xCA4);
+static_assert(sizeof(ShaderHolder) == 0xCA4, "ShaderHolder size mismatch");

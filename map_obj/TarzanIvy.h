@@ -1,7 +1,7 @@
 #pragma once
 
 #include <actor/Actor.h>
-#include <collision/PoleRopeBgCollision.h>
+#include <collision/RopeObjBgBase.h>
 #include <utility/RotShake.h>
 
 // vtbl Address: 0x1015682C
@@ -21,7 +21,7 @@ class TarzanIvyBase : public Actor
 
 public:
     [[clang::noinline]]
-    TarzanIvyBase(const ActorCreateParam& param)
+    TarzanIvyBase(const ActorCreateParameter& param)
         : Actor(param)
     {
         _2c4 = 0;
@@ -47,7 +47,7 @@ protected:
     u32                                      _27c[(0x2C4 - 0x27C) / sizeof(u32)];
     u32                                      _2c4;
     u32                                      _2c8[(0x2D8 - 0x2C8) / sizeof(u32)];
-    PoleRopeBgCollision                      mRopeBgCollision;
+    RopeObjBgBase                      mRopeBgCollision;
     RotShake                                 mRotShake;
     u32                                      _4b4[(0x4F4 - 0x4B4) / sizeof(u32)];
     sead::UnsafeArray<SubStruct,  cNodeMax>  _4f4;
@@ -64,7 +64,7 @@ static_assert(sizeof(TarzanIvyBase) == 0xA08);
 class TarzanIvy : public TarzanIvyBase
 {
 public:
-    TarzanIvy(const ActorCreateParam& param)
+    TarzanIvy(const ActorCreateParameter& param)
         : TarzanIvyBase(param)
     {
         _2c4 = 0;

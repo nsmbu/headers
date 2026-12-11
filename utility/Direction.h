@@ -2,31 +2,37 @@
 
 #include <basis/seadTypes.h>
 
-enum DirType
-{
-    cDirType_Right = 0,
-    cDirType_Left,
-    cDirType_Up,
-    cDirType_Down,
-    cDirType_Num,
+/*
+DirUtil::getRotationL(int)
+DirUtil::getRotationR(int)
+DirUtil::getAngleY(int)
+*/
 
-    cDirType_NumX = 2
+enum Dir
+{
+    cDir_Right = 0,
+    cDir_Left,
+    cDir_Up,
+    cDir_Down,
+    cDir_Num,
+
+    cDir_NumX = 2
 };
-static_assert(sizeof(DirType) == 4);
+static_assert(sizeof(Dir) == 0x4, "Dir size mismatch");
 
-inline DirType InvDirX(DirType dir)
+inline Dir InvDirX(Dir dir)
 {
-    return static_cast<DirType>(dir ^ 1);
+    return static_cast<Dir>(dir ^ 1);
 }
 
-inline DirType InvDirection(DirType dir)
+inline Dir InvDirection(Dir dir)
 {
     switch (dir)
     {
-    case cDirType_Right: dir = cDirType_Left;  break;
-    case cDirType_Left:  dir = cDirType_Right; break;
-    case cDirType_Up:    dir = cDirType_Down;  break;
-    case cDirType_Down:  dir = cDirType_Up;    break;
+    case cDir_Right: dir = cDir_Left;  break;
+    case cDir_Left:  dir = cDir_Right; break;
+    case cDir_Up:    dir = cDir_Down;  break;
+    case cDir_Down:  dir = cDir_Up;    break;
     }
     return dir;
 }

@@ -12,7 +12,21 @@
 
 #include <nw/g3d/res/g3d_ResTexture.h>
 
-class ModelG3d;
+class ModelG3D;
+class Model;
+
+/*
+LightMapMgr::setInstance_(sead::TaskBase*) //! TODO: needs srcsymrip update
+LightMapMgr::prepareImpl_()
+LightMapMgr::calcEffectColor(sead::Color4f*, unsigned int) const
+LightMapMgr::enterKokoopaShip()
+LightMapMgr::drawReflection_(agl::lyr::RenderInfo const&)
+LightMapMgr::draw_(agl::lyr::RenderInfo const&)
+LightMapMgr::getGroupName(int)
+LightMapMgr::genMessage(sead::hostio::Context*)
+LightMapMgr::listenPropertyEvent(sead::hostio::PropertyEvent const*)
+LightMapMgr::LightMapObj::updateGPUBufferGlobal()
+*/
 
 // vtbl Address: 0x100BBA94
 class LightMapMgr : public sead::CalculateTask
@@ -26,18 +40,19 @@ class LightMapMgr : public sead::CalculateTask
 public:
     static const s32 cLightMapNum = 2;
 
-    enum EnvTypeCourse
+    enum ActorType
     {
-        cEnvTypeCourse_Enemy = 0,
-        cEnvTypeCourse_Boss,
-        cEnvTypeCourse_MapObj,
-        cEnvTypeCourse_Item,
-        cEnvTypeCourse_Player,
-        cEnvTypeCourse_DistantView,
-        cEnvTypeCourse_Effect,
-        cEnvTypeCourse_Num
+        cActorType_Enemy = 0,
+        cActorType_Boss,
+        cActorType_MapObj,
+        cActorType_Item,
+        cActorType_Player,
+        cActorType_DistantView,
+        cActorType_Effect,
+
+        cActorType_Num
     };
-    static_assert(cEnvTypeCourse_Num == 7);
+    static_assert(cActorType_Num == 7);
 
     enum EnvTypeCourseSelect
     {
@@ -58,7 +73,7 @@ public:
     };
     static_assert(cEnvTypeCourseSelect_Num == 13);
 
-    static const s32 cLightMapNumAll = (cEnvTypeCourse_Num + cEnvTypeCourseSelect_Num) * cLightMapNum;
+    static const s32 cLightMapNumAll = (cActorType_Num + cEnvTypeCourseSelect_Num) * cLightMapNum;
 
     static const s32 cLightMapHemisphereLightNum = 2;
     static const s32 cHemisphereLightNum = cLightMapHemisphereLightNum;
@@ -66,10 +81,10 @@ public:
     static const s32 cLightMapDirectionalLightNumMain = 2;
     static const s32 cLightMapDirectionalLightNumCourse = 4;
     static const s32 cLightMapDirectionalLightNumCourseSelect = 2;
-    static const s32 cLightMapDirectionalLightNum = 4; // max(cLightMapDirectionalLightNumMain, cLightMapDirectionalLightNumCourse, cLightMapDirectionalLightNumCourseSelect)
+    static const s32 cLightMapDirectionalLightNum = sead::Mathi::max3(cLightMapDirectionalLightNumMain, cLightMapDirectionalLightNumCourse, cLightMapDirectionalLightNumCourseSelect);
 
     static const s32 cDirectionalLightNumMain = cLightMapDirectionalLightNumMain;
-    static const s32 cDirectionalLightNumCourse = cEnvTypeCourse_Num * cLightMapDirectionalLightNumCourse;
+    static const s32 cDirectionalLightNumCourse = cActorType_Num * cLightMapDirectionalLightNumCourse;
     static const s32 cDirectionalLightNumCourseSelect = cEnvTypeCourseSelect_Num * cLightMapDirectionalLightNumCourseSelect;
     static const s32 cDirectionalLightNumAll = cDirectionalLightNumMain + cDirectionalLightNumCourse + cDirectionalLightNumCourseSelect;
 
@@ -99,18 +114,18 @@ public:
     };
     static_assert(cRenderStep_Num == 3);
 
-private:
-    class CalcObj : public RenderObjBase
+protected:
+    class LightMapObj : public RenderObjBase
     {
     public:
-        void calc() override;
+        void updateGPUBufferGlobal() override;
 
-    private:
+    protected:
         agl::lght::LightMapMgr* mLightMapMgr;
 
         friend class LightMapMgr;
     };
-    static_assert(sizeof(CalcObj) == 8);
+    static_assert(sizeof(LightMapObj) == 0x8, "LightMapMgr::LightMapObj size mismatch");
 
     enum View
     {
@@ -126,7 +141,7 @@ public:
     // Address: 0x024E3A98
     LightMapMgr(const sead::TaskConstructArg& arg);
     // Address: 0x024E39BC
-    virtual ~LightMapMgr();
+    ~LightMapMgr() override;
 
     agl::lght::LightMapMgr& getLightMapMgr() { return mLightMapMgr; }
     const agl::lght::LightMapMgr& getLightMapMgr() const { return mLightMapMgr; }
@@ -142,64 +157,70 @@ public:
     void calc() override;
 
     // Address: 0x024E3DC0
-    void loadAglEnvBinary(void* data, s32 = -1);
+    void applyEnvSettingImpl_(const u8* data, s32 = -1);
     // Address: 0x024E3EC0
-    void loadAglEnvBinary(const sead::SafeString& name, s32 = -1, sead::Heap* heap = nullptr);
+    void loadAndApplyEnvSettingImpl_(const sead::SafeString& name, s32 = -1, sead::Heap* heap = nullptr);
     // Address: 0x024E3F14
-    void loadAglEnvBinary(const sead::SafeString& name, sead::Heap* heap = nullptr);
+    void loadAndApplyEnvSetting(const sead::SafeString& name, sead::Heap* heap = nullptr);
 
     // Address: 0x024E3FB0
-    void initializeViewDependent(
+    void enterCourseSelect(
         const sead::Camera* camera, const sead::Projection* projection,
         const sead::Camera* camera_drc = nullptr, const sead::Projection* projection_drc = nullptr
     );
     // Address: 0x024E3FFC
-    void initializeViewIndependent();
+    void exitCourseSelect();
 
     // Address: 0x024E4094
-    void loadAglLmapBinary(void* data);
+    void applyLightMapSetting(const u8* data);
     // Address: 0x024E42D8
-    void loadAglLmapBinary(const sead::SafeString& name, sead::Heap* heap = nullptr);
+    void loadAndApplyLightMapSetting(const sead::SafeString& name, sead::Heap* heap = nullptr);
 
     // Address: 0x024E4318
-    void initialize(sead::Heap* heap = nullptr);
+    void loadAndApplyDefaultSetting(sead::Heap* heap = nullptr);
 
     // Address: 0x024E5040
-    void setModelLightMap(ModelG3d* model, bool set_mdl_dl_dirty) const;
+    void assign(ModelG3D* model, bool set_mdl_dl_dirty);
 
     // Address: 0x024E51C0
-    void loadAglEnvBinaryWithType(const sead::SafeString& name, const sead::SafeString& type, sead::Heap* heap = nullptr);
+    void loadAndApplyGroupEnvSetting(const sead::SafeString& name, const sead::SafeString& type, sead::Heap* heap = nullptr);
 
     // Address: 0x024E51C8
-    void initializeForCourseSelect(sead::Heap* heap = nullptr);
+    void loadAndApplyCourseSelectSetting(sead::Heap* heap = nullptr);
     // Address: 0x024E53B4
-    void loadAglEnvBinaryWithLerpForCourseSelect(f32 t);
+    void applyW8DemoWeight(f32 weight);
 
     // Address: 0x024E54E4
-    const agl::TextureSampler& getLightmap1(EnvTypeCourse type) const;
+    const agl::TextureSampler& getDiffuseTextureSampler(ActorType type) const;
     // Address: 0x024E5534
-    const agl::TextureSampler& getLightmap2(EnvTypeCourse type) const;
+    const agl::TextureSampler& getSpecularTextureSampler(ActorType type) const;
 
-    // Address: 0x024E5584
-    void getAmbColor(sead::Color4f* color, AmbColorType type) const;
+    /**
+     * @param type See @c LightMapMgr::AmbColorType
+     * @par Address: 0x024E5584
+     */
+    void getAmbColor(sead::Color4f* color, u32 type) const;
 
     // Address: 0x024E5900
-    void setCobModelLightMapForCourseSelect(ModelG3d* model, u8 world, u8 world_sub_letter) const;
+    void assignForCourseSelectObj(Model* model, u8 world_no, u8 sub_world_no) const;
     // Address: 0x024E5A14
-    void setModelLightMapForCourseSelect(ModelG3d* model) const;
+    void assignForCourseSelectObjInGame(Model* model) const;
 
     // Address: 0x024E5AF8
-    const sead::SafeString& getEnvTypeCourseStr(EnvTypeCourse type) const;
+    const sead::SafeString& getEnvTypeCourseStr(ActorType type) const;
 
-private:
+protected:
     // Address: 0x024E3F20
-    void initializeViewDependent_();
+    void enterCourseSelectImpl_();
 
     // Address: 0x024E5734
-    void setModelLightMapWithName_(ModelG3d* model, const sead::SafeString& name, s32 idx_lghtmap, s32 model_light_map_index) const;
+    void assignByTexNameAndLightMapIdx_(ModelG3D* model, const sead::SafeString& name, s32 idx_lghtmap, s32 model_light_map_index) const;
 
-    // Address: 0x024E5B0C
-    void draw_(const agl::lyr::RenderInfo& render_info, View view, bool view_dependent, const sead::Matrix34f* view_mtx, const sead::Projection* projection);
+    /**
+     * @param view See @c LightMapMgr::View
+     * @par Address: 0x024E5B0C
+    */
+    void drawImpl_(const agl::lyr::RenderInfo& render_info, s32 view, bool view_dependent, const sead::Camera* camera, const sead::Projection* projection);
 
     // Address: 0x024E5DB0
     void drawMain_(const agl::lyr::RenderInfo& render_info);
@@ -210,7 +231,7 @@ private:
     // Address: 0x024E5F60
     void drawReflectionDRC_(const agl::lyr::RenderInfo& render_info);
 
-private:
+protected:
     u32                             _cc[4 / sizeof(u32)];
     nw::g3d::res::ResTexture*       mResTexture[cLightMapNumAll];
     nw::g3d::res::ResTextureData    mResTextureData[cLightMapNumAll];
@@ -219,7 +240,7 @@ private:
     agl::lyr::DrawMethod            mDrawMethodReflection;
     agl::lyr::DrawMethod            mDrawMethodReflectionDRC;
     agl::lght::LightMapMgr          mLightMapMgr;
-    CalcObj                         mCalcObj;
+    LightMapObj                         mCalcObj;
     agl::env::EnvObjMgr             mEnvObjMgr;
     bool                            mIsViewDependent;
     const sead::Camera*             mCamera;
@@ -229,7 +250,7 @@ private:
     sead::SafeArray<
         sead::SafeArray<
             s32,
-            cEnvTypeCourse_Num
+            cActorType_Num
         >,
         cLightMapNum
     >                               mLightMapIndexCourse;

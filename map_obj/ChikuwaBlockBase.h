@@ -1,9 +1,9 @@
 #pragma once
 
 #include <actor/ActorState.h>
-#include <collision/ActorLineBgCollision.h>
+#include <collision/LineObjBg.h>
 #include <graphics/AnimModel.h>
-#include <state/FStateVirtualID.h>
+#include <state/MStateVirtualID.h>
 
 /**
  * @brief Base class for Chikuwa (Donut) blocks.
@@ -15,7 +15,7 @@ class ChikuwaBlockBase : public ActorMultiState
 {
 public:
     // Address: 0x02747DE4
-    ChikuwaBlockBase(const ActorCreateParam& param);
+    ChikuwaBlockBase(const ActorCreateParameter& param);
     // Address: 0x02748EC4
     ~ChikuwaBlockBase() override { };
 
@@ -23,47 +23,53 @@ protected:
     // Address: 0x02747F84
     bool draw() override;
 
-protected:
-    virtual void reset1();
-    virtual void reset2();
+public:
+    // Address: 0x02748E54
+    virtual void writeUnitNextMove_()
+    {
+    }
+    // Address: 0x02748E58
+    virtual void setReturnLineObjBg_()
+    {
+    }
 
-    // StateID_Step         Address: 0x102216C8
-    // initializeState_Step Address: 0x027484F0
-    // executeState_Step    Address: 0x02748504
-    // finalizeState_Step   Address: 0x02748E5C
-    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, Step)
-    // StateID_Falling         Address: 0x102216EC
-    // initializeState_Falling Address: 0x02748630
-    // executeState_Falling    Address: 0x02748640
-    // finalizeState_Falling   Address: 0x02748E60
-    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, Falling)
-    // StateID_Cooldown         Address: 0x10221710
-    // initializeState_Cooldown Address: 0x027486E8
-    // executeState_Cooldown    Address: 0x027486F4
-    // finalizeState_Cooldown   Address: 0x02748E64
-    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, Cooldown)
-    // StateID_Respawn         Address: 0x10221734
-    // initializeState_Respawn Address: 0x02748E68
-    // executeState_Respawn    Address: 0x02748784
-    // finalizeState_Respawn   Address: 0x02748E6C
-    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, Respawn)
+    // StateID_Wait         Address: 0x102216C8
+    // initializeState_Wait Address: 0x027484F0
+    // executeState_Wait    Address: 0x02748504
+    // finalizeState_Wait   Address: 0x02748E5C
+    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, Wait)
+    // StateID_DownMove         Address: 0x102216EC
+    // initializeState_DownMove Address: 0x02748630
+    // executeState_DownMove    Address: 0x02748640
+    // finalizeState_DownMove   Address: 0x02748E60
+    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, DownMove)
+    // StateID_PosCreateSet         Address: 0x10221710
+    // initializeState_PosCreateSet Address: 0x027486E8
+    // executeState_PosCreateSet    Address: 0x027486F4
+    // finalizeState_PosCreateSet   Address: 0x02748E64
+    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, PosCreateSet)
+    // StateID_AgainZoomUp         Address: 0x10221734
+    // initializeState_AgainZoomUp Address: 0x02748E68
+    // executeState_AgainZoomUp    Address: 0x02748784
+    // finalizeState_AgainZoomUp   Address: 0x02748E6C
+    DECLARE_STATE_VIRTUAL_ID_BASE(ChikuwaBlockBase, AgainZoomUp)
 
     // Address: 0x027480C0
-    void loadActorRes();
+    void createModel();
     // Address: 0x0274849C
-    void init();
+    void baseInitial();
     // Address: 0x02748204
-    void updateModel(f32 offsetY);
+    void calcModel(f32 offsetY);
     // Address: 0x0274830C
-    void resetStep();
+    void clrPlayerRideFlag();
     // Address: 0x02748354
-    bool hasContact();
+    bool checkLineRide();
 
     // Address: 0x02747FB4
-    static void callbackFoot(BgCollision* bc_self, ActorBgCollisionCheck* cc_other);
+    static void lineFootCallBack(ObjBgBase* ob_self, BgCollision* bc_other);
 
 protected:
-    ActorLineBgCollision mCollider;
+    LineObjBg<1> mCollider;
     AnimModel* mModel;
     TexturePatternAnimation* mTexAnim;
     s8 mSteppingPlayerIDs[4];

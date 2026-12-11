@@ -1,9 +1,11 @@
 #pragma once
 
 #include <layout_sys/AnimLayout.h>
-#include <state/FStateMgr.h>
+#include <state/MStateMgr.h>
 
 #include <layer/aglRenderInfo.h>
+
+// was renamed and reworked in Ounce, symbols unreliable
 
 // vtbl Address: 0x100C8CE0
 class ChangePlayerNum
@@ -43,19 +45,19 @@ public:
         return mIsVisible;
     }
 
+    bool isClosing() const
+    {
+        return *mStateMgr.getStateID() == StateID_closing;
+    }
+
     // StateID_CloseRequest         Address: 0x1020D434
     // initializeState_CloseRequest Address: 0x02555998
     // executeState_CloseRequest    Address: 0x02555A28
     // finalizeState_CloseRequest   Address: 0x02556C04
-    DECLARE_STATE_ID(ChangePlayerNum, CloseRequest)
-
-    bool isCloseRequest() const
-    {
-        return *mStateMgr.getStateID() == StateID_CloseRequest;
-    }
+    DECLARE_STATE_ID(ChangePlayerNum, closing)
 
 protected:
-    FStateMgr<ChangePlayerNum>  mStateMgr;
+    MStateMgr<ChangePlayerNum>  mStateMgr;
     AnimLayout<1>               mLayout;
     u32                         _ec4[(0xB798 - 0xEC4) / sizeof(u32)];
     bool                        mIsOpen;
@@ -63,4 +65,4 @@ protected:
     bool                        mIsVisible;
     u32                         _b79c[(0xB7A0 - 0xB79C) / sizeof(u32)];
 };
-static_assert(sizeof(ChangePlayerNum) == 0xB7A4);
+static_assert(sizeof(ChangePlayerNum) == 0xB7A4, "ChangePlayerNum size mismatch");

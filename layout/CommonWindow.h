@@ -1,8 +1,37 @@
 #pragma once
 
-#include <layout/PaCursor.h>
+#include <layout/PartsButton.h>
 #include <layout_sys/AnimLayout.h>
-#include <state/FStateMgr.h>
+#include <state/MStateMgr.h>
+
+/*
+CommonWindow::initializeState_waiting()
+CommonWindow::executeState_waiting()
+CommonWindow::finalizeState_waiting()
+CommonWindow::initializeState_initial()
+CommonWindow::executeState_initial()
+CommonWindow::finalizeState_initial()
+CommonWindow::initializeState_opening()
+CommonWindow::executeState_opening()
+CommonWindow::finalizeState_opening()
+CommonWindow::initializeState_running()
+CommonWindow::executeState_running()
+CommonWindow::finalizeState_running()
+CommonWindow::initializeState_waitingToStartClosing()
+CommonWindow::executeState_waitingToStartClosing()
+CommonWindow::finalizeState_waitingToStartClosing()
+CommonWindow::initializeState_closing()
+CommonWindow::executeState_closing()
+CommonWindow::finalizeState_closing()
+CommonWindow::create()
+CommonWindow::execute()
+CommonWindow::requestStarting(CommonWindowBase::TextID, int)
+CommonWindow::isCancellationEnabled_() const
+CommonWindow::playOpenSE_()
+CommonWindow::setSE_()
+CommonWindow::checkDerivedRuntimeTypeInfo(sead::RuntimeTypeInfo::Interface const*) const
+CommonWindow::getRuntimeTypeInfo() const
+*/
 
 class CommonWindowMgr;
 
@@ -105,7 +134,7 @@ public:
 
     void cursorTriggerDecide()
     {
-        mPaCursor.triggerDecide();
+        mPaCursor.setDecision();
     }
 
     void cursorResetDecideTrig()
@@ -119,24 +148,24 @@ public:
     }
 
 protected:
-    FStateMgr<CommonWindow>                 mStateMgr;
+    MStateMgr<CommonWindow>                 mStateMgr;
     AnimLayout<2>                           mLayout;
-    PaCursor                                mPaCursor;
+    PartsButton                             mPaCursor;
     sead::SafeArray<nw::lyt::Pane*, 8>      mNPane;
     sead::SafeArray<TextBox*, 23>           mTPane;
     sead::SafeArray<nw::lyt::Parts*, 15>    mPaPane;
     sead::SafeArray<nw::lyt::Window*, 1>    mWPane;
     sead::SafeArray<nw::lyt::Picture*, 1>   mPPane;
     sead::SafeArray<
-        SysControllerWrapper,
-        SysController::cId_Max
+        SystemControllerWrapper,
+        SystemController::cID_Max
     >                                       mControllers;
     Type                                    mType;
     Type                                    mMsgTextType;
     s32                                     _1a98;                          // Some kind of timer
     s32                                     _1a9c;                          // ^^^
     Color                                   mColor;
-    SysController::Id                       mCurrentControllerId;
+    SystemController::ID                    mCurrentControllerID;
     bool                                    mRequestOpen;
     bool                                    mIsVisible;
     bool                                    mIsTransitionAnime;
@@ -156,4 +185,4 @@ protected:
 
     friend class CommonWindowMgr;
 };
-static_assert(sizeof(CommonWindow) == 0x1ABC);
+static_assert(sizeof(CommonWindow) == 0x1ABC, "CommonWindow size mismatch");

@@ -17,7 +17,7 @@ public:
     // Address: 0x024E7E7C
     void destroy();
 
-private:
+protected:
     // Address: 0x024E79E8
     bool createHeaps_(const FFLInitDesc* init_desc);
     // Address: 0x024E7E08
@@ -28,13 +28,13 @@ private:
     // Address: 0x024E7DF0
     void unloadFFLShader_();
 
-private:
+protected:
     void*       mWorkMemory;
     sead::Heap* mWorkMemoryHeap;
     sead::Heap* mGraphicsHeap;
     u8*         mFFLShaderData;
     bool        _10;
 };
-static_assert(sizeof(CafeResInitializer) == 0x14);
+static_assert(sizeof(CafeResInitializer) == 0x14, "CafeResInitializer size mismatch");
 
-}
+} // namespace Mii

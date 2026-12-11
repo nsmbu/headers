@@ -11,7 +11,7 @@ class ActorCoinDemoJump : public ActorCoinDemoBase
 
 public:
     // Address: 0x026C3F18
-    ActorCoinDemoJump(const ActorCreateParam& param);
+    ActorCoinDemoJump(const ActorCreateParameter& param);
     // Address: 0x026C43D4
     ~ActorCoinDemoJump() override { }
 
@@ -20,11 +20,11 @@ protected:
     Result create() override;
 
 public:
-    // StateID_Jumping         Address: 0x1021F1B4
-    // initializeState_Jumping Address: 0x026C4BF8
-    // executeState_Jumping    Address: 0x026C4738
-    // finalizeState_Jumping   Address: 0x026C4BFC
-    DECLARE_STATE_ID(ActorCoinDemoJump, Jumping);
+    // StateID_JumpMove         Address: 0x1021F1B4
+    // initializeState_JumpMove Address: 0x026C4BF8
+    // executeState_JumpMove    Address: 0x026C4738
+    // finalizeState_JumpMove   Address: 0x026C4BFC
+    DECLARE_STATE_ID(ActorCoinDemoJump, JumpMove);
 
 protected:
     u32 _17d8;

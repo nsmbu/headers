@@ -48,7 +48,7 @@ public:
     bool triggerCross() const;
 
     bool buttonDush() const;
-    bool buttonWalk(DirType* dir = nullptr) const;
+    bool buttonWalk(Dir* dir = nullptr) const;
 
     bool buttonJump() const;
 
@@ -69,7 +69,7 @@ public:
     void onDemoTrigger(s32 key);
     void offDemoTrigger(s32 key);
 
-private:
+protected:
     u8  _0[0x94];
 };
 static_assert(sizeof(PlayerKey) == 0x94);

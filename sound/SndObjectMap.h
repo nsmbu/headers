@@ -2,6 +2,13 @@
 
 #include <sound/SndObjectCommon.h>
 
+/*
+SndObjctCmnMap::stopSound(char const*)
+SndObjctCmnMap::stopActorSound()
+SndObjctCmnMap::pauseSound(char const*, bool)
+*/
+
+// vtbl Address: //! might be deleted??
 class SndObjctCmnMap : public NMSndObjectCmn
 {
 public:
@@ -11,7 +18,7 @@ public:
     }
 
     // Address: 0x029BECD4
-    ~SndObjctCmnMap() override;
+    ~SndObjctCmnMap() override { }
 
     // Address: 0x029BED48
     void startSound(const char* label, const sead::Vector2f& pos, nw::snd::OutputLine line_flag) override;
@@ -23,4 +30,4 @@ public:
     // Address: 0x029BEE18
     void holdSound(const char* label, s32 handle_id, const sead::Vector2f& pos, s16 seq_var, nw::snd::OutputLine line_flag);
 };
-static_assert(sizeof(SndObjctCmnMap) == sizeof(NMSndObjectCmn));
+static_assert(sizeof(SndObjctCmnMap) == sizeof(NMSndObjectCmn), "SndObjctCmnMap size mismatch");

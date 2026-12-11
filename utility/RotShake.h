@@ -5,7 +5,7 @@
 class RotShake
 {
 public:
-    struct Arg
+    struct Parameter
     {
         Angle initial_speed = 0;
         Angle initial_rotation = 0;
@@ -16,32 +16,32 @@ public:
         Angle maximum_angle = 0x00800000;
         Angle amplitude = 0x00400000;
     };
-    static_assert(sizeof(Arg) == 0x20);
+    static_assert(sizeof(Parameter) == 0x20, "RotShake::Parameter size mismatch");
 
 public:
     RotShake()
-        : mArg()
+        : mParam()
         , _20(false)
     {
     }
 
     // Address: 0x029E2CE8
-    void init(const Arg& arg);
+    void initialize(const Parameter& Parameter);
     // Address: 0x029E2D34
-    int move();
+    Angle execute();
 
-    Arg& getArg()
+    Parameter& getParam()
     {
-        return mArg;
+        return mParam;
     }
 
-    const Arg& getArg() const
+    const Parameter& getParam() const
     {
-        return mArg;
+        return mParam;
     }
 
 protected:
-    Arg     mArg;
-    bool    _20;
+    Parameter   mParam;
+    bool        _20;
 };
-static_assert(sizeof(RotShake) == 0x24);
+static_assert(sizeof(RotShake) == 0x24, "RotShake size mismatch");
