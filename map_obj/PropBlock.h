@@ -13,7 +13,7 @@ public:
     // Address: 0x02868440
     PropBlock(const ActorCreateParameter& param);
     // Address: 0x028694D4
-    ~PropBlock() override;
+    ~PropBlock() { }
 
 protected:
     // Address: 0x02868778
